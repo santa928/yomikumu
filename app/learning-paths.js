@@ -108,6 +108,7 @@ function readiness(course, entry) {
   const check = node("button", "答えを確かめる");
   check.type = "submit";
   const message = statusMessage();
+  form.addEventListener("change", () => { message.textContent = ""; });
   form.addEventListener("submit", event => {
     event.preventDefault();
     const answer = form.querySelector("input:checked");

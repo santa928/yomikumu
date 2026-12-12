@@ -26,21 +26,27 @@ function bindLocal(unit, draft, state, validTheme) {
     result.textContent = "今のクラスとテーマを入れました。展開してコマンドに進みましょう。";
   };
   document.getElementById("built-css").onchange = async e => {
-    const file = e.target.files[0];
+    const input = e.target;
+    const file = input.files[0];
     if (!file) return;
+    const current = () => input.isConnected && input.files[0] === file;
     try {
       const css = await file.text();
+      if (!current()) return;
       if (!isBuiltCss(css)) {
         result.textContent = "生成後の shelf.css を選んでください。input.css は生成前の材料です。";
         return;
       }
-      const checks = await evaluateReading(unit, draft, css);
+      const checks = await evaluateReading(unit, { ...draft }, css);
+      if (!current()) return;
       const gap = checks.find(item => !item.ok);
       if (gap) { result.textContent = "読み込んだCSSを確認しましょう。" + gap.check.hint; return; }
       state.localDone = true;
       save();
       result.textContent = "読み込んだCSSで、幅639pxでは縦、640pxでは横に並びました。2枚のカードの文字色も一致しています。";
-    } catch { result.textContent = "CSSを読み込めませんでした。生成した shelf.css を選び直してください。"; }
+    } catch {
+      if (current()) result.textContent = "CSSを読み込めませんでした。生成した shelf.css を選び直してください。";
+    } finally { if (current()) input.value = ""; }
   };
 }
 

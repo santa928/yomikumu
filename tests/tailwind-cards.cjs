@@ -71,6 +71,37 @@ const url = process.env.TAILWIND_URL || pathToFileURL(path.resolve(__dirname, ".
       return [s.width, s.padding, s.fontSize, s.lineHeight, s.backgroundColor];
     };
     assert.deepEqual(await reference.locator("article").first().evaluate(style), await output.locator("article").first().evaluate(style));
+    await editor.fill("w-48");
+    assert.equal(await page.locator("#feedback").textContent(), "");
+
+    // 採点結果が届く前に、入力の修正や見本への移動を行う。
+    await page.goto(url + "#padding/write");
+    const grade = page.getByRole("button", { name: "表示と答えを確かめる" });
+    for (const action of ["edit", "leave"]) {
+      await editor.fill("p-2");
+      await page.evaluate(() => {
+        const evaluate = window.evaluateReading;
+        window.evaluateReading = () => new Promise(resolve => {
+          window.finishGrade = () => {
+            window.evaluateReading = evaluate;
+            delete window.finishGrade;
+            resolve([{ ok: true }]);
+          };
+        });
+      });
+      await grade.click();
+      await page.waitForFunction(() => !!window.finishGrade);
+      if (action === "edit") {
+        await editor.fill("m-2");
+        assert.ok(await grade.isEnabled());
+      } else {
+        await page.getByRole("link", { name: "この課題の見本を読み返す" }).click();
+        await page.locator("#switch").waitFor();
+      }
+      await page.evaluate(() => window.finishGrade());
+      assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem("yomikumu/tailwind/v1")).units.padding.writeDone), undefined);
+      if (action === "edit") assert.equal(await page.locator("#feedback").textContent(), "");
+    }
     const phone = await browser.newPage({ viewport:{width:375,height:812}, isMobile:true, hasTouch:true });
     await phone.goto(url);
     await phone.getByRole("link", {name:"カードの間だけを空ける"}).tap();
@@ -80,12 +111,15 @@ const url = process.env.TAILWIND_URL || pathToFileURL(path.resolve(__dirname, ".
     await phone.getByRole("button", {name:"予測を確かめる"}).tap();
     await phone.getByText(/^もう一度比べましょう。/).waitFor();
     await phone.getByText("gap", {exact:true}).tap();
+    assert.equal(await phone.locator("#feedback").textContent(), "");
     await phone.getByRole("button", {name:"予測を確かめる"}).tap();
     await phone.getByText(/^正解です。/).waitFor();
     await phone.getByRole("link", {name:"コードの練習へ"}).tap();
     for (const name of ["gap-2", "flex"]) await phone.getByRole("button",{name,exact:true}).tap();
     await phone.getByRole("button",{name:"表示と答えを確かめる"}).tap();
     await phone.getByText(/^できました。/).waitFor();
+    await phone.getByRole("button", { name: "gap-2", exact: true }).tap();
+    assert.equal(await phone.locator("#feedback").textContent(), "");
     const progress = await phone.evaluate(() => JSON.parse(localStorage.getItem("yomikumu/tailwind/v1")));
     assert.equal(progress.last, "gap/tap");
     assert.equal(progress.units.gap.quizDone, true);

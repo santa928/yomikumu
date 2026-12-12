@@ -61,6 +61,18 @@ async function verifyNext() {
       await pc.goto(base + "#" + id + "/write");
       const editor = pc.getByRole("textbox", { name: file, exact: true });
       await editor.fill(answer);
+      if (id === lessons[0].id) {
+        const report = { version: 1, course: "yomikumu-next", step: id, source: answer,
+          passed: true, results: [{ label: "表示", passed: true }] };
+        await pc.getByLabel("手元の採点結果を読み込む").setInputFiles({
+          name: id + ".json", mimeType: "application/json", buffer: Buffer.from(JSON.stringify(report)),
+        });
+        const result = pc.locator("main [role=status]").last();
+        await result.filter({ hasText: "手元のサーバーで動作を確認しました" }).waitFor();
+        await editor.fill(answer + "\n// 変更");
+        assert.equal(await result.textContent(), "");
+        await editor.fill(answer);
+      }
       await pc.getByRole("link", { name: "見本を読み直す" }).click();
       await pc.getByRole("link", { name: "解きかけの課題へ戻る" }).click();
       assert.equal(await editor.inputValue(), answer);
@@ -72,6 +84,8 @@ async function verifyNext() {
     const files = zip.unzipSync(new Uint8Array(await fs.readFile(await archive.path())));
     for (const lesson of lessons) assert.equal(zip.strFromU8(files[lesson.file]), lesson.answer);
     assert.ok(files["compose.yaml"] && files["package-lock.json"] && files["check/grade.mjs"]);
+    assert.equal(zip.strFromU8(files["check/guide.mjs"]),
+      await fs.readFile(path.join(__dirname, "../next/kit/check/guide.mjs"), "utf8"), "ZIPにも最新の採点処理を含める");
     if (process.env.NEXT_ARCHIVE) await archive.saveAs(process.env.NEXT_ARCHIVE);
     if (process.env.NEXT_SHOTS) {
       await pc.screenshot({ path: path.join(process.env.NEXT_SHOTS, "next-write.png") });

@@ -150,8 +150,7 @@ function routeToCourse(focusTitle = false) {
   }
   $("contents").replaceChildren();
   $("hint").open = false;
-  $("status").textContent = $("output").textContent = "";
-  $("checks").replaceChildren();
+  clearResults();
   const courseName = inClassIntro ? "Python クラス入門" : courseNames[courseId];
   task = demo ? chapter.demo : lesson[view];
   draft = state.drafts[route] ||= {};
@@ -306,15 +305,19 @@ function showSteps(inClassIntro) {
   if (introDone || (chapter.id === "61" && number === 4)) nav.append(link("クラス入門を読み直す", classIntro, "practice"));
   if (view !== "demo" && !classEntry) nav.append(link("完成例を試す", chapter.id + "/demo"));
 }
+function clearResults() {
+  $("status").textContent = $("output").textContent = "";
+  $("checks").replaceChildren();
+}
 function stopForEdit() {
+  clearResults();
   if (!execution) return;
   stop();
-  $("checks").replaceChildren();
   $("status").textContent = "下書きが変わったため停止しました。編集した内容で実行できます。";
 }
 function switchMode(next) {
   stop(); mode = draft.mode = next;
-  $("status").textContent = ""; $("checks").replaceChildren(); $("output").textContent = "";
+  clearResults();
   save(); showExercise(false);
 }
 $("keyboard").onclick = () => switchMode("code");

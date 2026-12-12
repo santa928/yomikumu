@@ -11,7 +11,7 @@ function moduleSources(files, editing) {
 }
 
 function localModuleFile(ex, area, message) {
-  const group = node("div");
+  const group = node("div", undefined, "transfer");
   const input = node("input");
   input.type = "file";
   input.accept = ".js,.mjs,text/javascript";

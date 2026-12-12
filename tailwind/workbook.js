@@ -88,16 +88,25 @@ function catalogue() {
   main.querySelector(".catalog").after(CourseContents.footer("tailwind", "../index.html"));
   document.getElementById("export").onclick = () => saveFile("reading-progress.json", JSON.stringify(progress), "application/json");
   document.getElementById("import").onchange = async e => {
+    const input = e.target;
+    const file = input.files[0];
+    if (!file) return;
+    const current = () => input.isConnected && input.files[0] === file;
     try {
-      if (!e.target.files[0]) return;
-      const data = JSON.parse(await e.target.files[0].text());
+      const data = JSON.parse(await file.text());
+      if (!current()) return;
       if (!validProgress(data)) throw Error();
+      if (data.paths || data.courses) throw Error();
+      try { YomikumuPaths.replaceCourse("tailwind", storageKey, data); }
+      catch {
+        document.getElementById("transfer").textContent = "進捗を保存できませんでした。この端末の空き容量と保存設定を確認してください。";
+        return;
+      }
       progress = data;
-      save();
       catalogue();
       document.getElementById("transfer").closest("details").open = true;
       document.getElementById("transfer").textContent = "読み込みました。";
-    } catch { document.getElementById("transfer").textContent = "このコースの進捗ファイルを選んでください。"; }
+    } catch { if (current()) document.getElementById("transfer").textContent = "このコースの進捗ファイルを選んでください。"; }
   };
 }
 
@@ -169,12 +178,17 @@ function quizView(unit, state) {
     </fieldset><button>予測を確かめる</button></form><p id="feedback" role="status"></p>
     <a class="review" href="#${addr(unit, "slide")}">見本を読み返す</a>
     <a class="next" href="#${addr(unit, matchMedia("(max-width: 720px)").matches ? "tap" : "write")}">コードの練習へ</a>`);
-  main.querySelector("form").onchange = e => { state.choice = Number(e.target.value); save(); };
+  const feedback = document.getElementById("feedback");
+  main.querySelector("form").onchange = e => {
+    state.choice = Number(e.target.value);
+    feedback.textContent = "";
+    save();
+  };
   main.querySelector("form").onsubmit = e => {
     e.preventDefault();
     const correctChoice = state.choice === correct;
     if (correctChoice) state.quizDone = true;
-    document.getElementById("feedback").textContent = state.choice === undefined ? "予測を一つ選んでください。" :
+    feedback.textContent = state.choice === undefined ? "予測を一つ選んでください。" :
       (correctChoice ? "正解です。" : "もう一度比べましょう。") + reason;
     save();
   };
@@ -195,10 +209,25 @@ function practice(unit, mode, state) {
     ${unit.local === "status" ? statusLocalInstructions(mode) : unit.local ? localInstructions(mode) : ""}
     <a class="next" href="#${next ? addr(next, "slide") : "contents"}">${next ? "次へ · "+next.title : "コース目次に戻る"}</a>`);
   const windowBox = main.querySelector(":scope > .sample-window");
+  const form = main.querySelector("form");
+  const submit = form.querySelector("[type=submit]");
+  const feedback = document.getElementById("feedback");
+  const local = document.getElementById("built-css");
+  let revision = 0;
+  function draftChanged() {
+    revision++;
+    submit.disabled = false;
+    feedback.textContent = "";
+    if (local) {
+      local.value = "";
+      document.getElementById("local-result").textContent = "";
+    }
+    save();
+  }
   if (unit.plain) showSample(unit, {}, "素のCSSの読書カード", { plain: true, titles: nightBookNames }, main.querySelector("#plain .sample-window"));
   for (const field of unit.fields) {
     const control = main.querySelector(`[data-field="${field.part}"]`);
-    if (mode === "write") control.oninput = () => { draft[field.part] = control.value; save(); };
+    if (mode === "write") control.oninput = () => { draft[field.part] = control.value; draftChanged(); };
     else {
       const sync = () => {
         const selected = field.part === "theme" ? [draft[field.part]] : classTokens(draft[field.part]);
@@ -214,7 +243,7 @@ function practice(unit, mode, state) {
           draft[field.part] = (tokens.includes(value) ? tokens.filter(t => t !== value) : [...tokens, value]).join(" ");
         }
         sync();
-        save();
+        draftChanged();
       };
       sync();
     }
@@ -223,20 +252,27 @@ function practice(unit, mode, state) {
     /^\s*@theme\s*\{\s*--color-[\w-]+\s*:\s*(?:#[\da-f]{3,8}|[a-z]+|(?:rgb|hsl|oklch)\([\d\s.,%/-]+\))\s*;?\s*\}\s*$/i.test(draft.theme);
   let width = 300;
   const display = () => showSample(unit, validTheme() ? draft : { ...draft, theme: "" }, "入力した読書カード", { titles: unit.titles || nightBookNames }, windowBox, width);
-  if (unit.widths) bindWidths(main.querySelector("[data-widths]"), width, value => { width = value; display(); });
+  if (unit.widths) bindWidths(main.querySelector("[data-widths]"), width, value => {
+    width = value;
+    // 採点中に読み込みを待っている iframe は差し替えない。
+    if (submit.disabled) windowBox.querySelector("iframe").width = String(width);
+    else display();
+  });
   else display();
   if (unit.local === "status") bindStatusLocal(unit, state);
   else if (unit.local) bindLocal(unit, draft, state, validTheme);
-  const form = main.querySelector("form");
   form.onsubmit = async e => {
     e.preventDefault();
-    const feedback = document.getElementById("feedback");
     if (!validTheme()) { feedback.textContent = "色の定義を一つ、見本の @theme { --color-名前: 色; } の形で書きます。"; return; }
-    const submit = form.querySelector("[type=submit]");
+    const request = ++revision;
+    const current = () => form.isConnected && request === revision;
     submit.disabled = true;
+    feedback.textContent = "表示を確認しています。";
     try {
       await display();
+      if (!current()) return;
       const results = await evaluateReading(unit, { ...draft });
+      if (!current()) return;
       const missing = results.find(item => !item.ok);
       if (!missing) {
         state[mode+"Done"] = true;
@@ -249,8 +285,8 @@ function practice(unit, mode, state) {
         feedback.textContent = (count ? count + "項目は合っています。" : "") + missing.check.hint;
       }
     } catch {
-      feedback.textContent = "表示を作れませんでした。見本の書き方を確認して、もう一度試してください。";
-    } finally { submit.disabled = false; }
+      if (current()) feedback.textContent = "表示を作れませんでした。見本の書き方を確認して、もう一度試してください。";
+    } finally { if (current()) submit.disabled = false; }
   };
 }
 

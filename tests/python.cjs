@@ -17,6 +17,7 @@ async function verifyPython(browser, entry = pathToFileURL(path.resolve("python/
     await status.getByText("実行できました。").waitFor();
     assert.equal(await pc.locator("#output").textContent(), "つばき\n3\n");
     await pc.locator("#input").fill("はる");
+    assert.equal(await pc.locator("#output").textContent(), "", "入力を変えたら前の出力を消す");
     await pc.locator("#run").click();
     await pc.getByLabel("入力待ち・次の一行").fill("3");
     await pc.getByRole("button", { name: "一行を渡す" }).click();
@@ -44,6 +45,11 @@ async function verifyPython(browser, entry = pathToFileURL(path.resolve("python/
     await source.fill(alternate);
     await pc.locator("#grade").click();
     await status.getByText("すべての条件で正解です。").waitFor();
+    await source.fill("print(0)");
+    assert.equal(await status.textContent(), "", "編集前の正解表示を残さない");
+    assert.equal(await pc.locator("#checks").textContent(), "");
+    assert.equal(await pc.locator("#output").textContent(), "");
+    await source.fill(alternate);
     await pc.reload();
     assert.equal(await source.inputValue(), alternate);
 
@@ -54,6 +60,10 @@ async function verifyPython(browser, entry = pathToFileURL(path.resolve("python/
     }
     await phone.locator("#grade").tap();
     await phone.locator("#status").getByText("すべての条件で正解です。").waitFor();
+    await phone.locator("#undo-line").tap();
+    assert.equal(await phone.locator("#status").textContent(), "", "行を取り消したら正解表示を消す");
+    assert.equal(await phone.locator("#checks").textContent(), "");
+    await pieces.getByRole("button", { name: "print(work)", exact: true }).tap();
     await phone.locator("#keyboard").tap();
     assert.equal(await phone.locator("#source").inputValue(), "");
     await phone.locator("#tap").tap();

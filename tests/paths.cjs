@@ -18,8 +18,18 @@ async function verifyPaths(browser, base) {
     await html.getByRole("radio", { name: "見出しの文字" }).check();
     await html.getByRole("button", { name: "答えを確かめる" }).click();
     await html.getByRole("status").filter({ hasText: "そうです" }).waitFor();
+    await html.getByRole("radio", { name: "写真の横幅" }).check();
+    assert.equal(await html.getByRole("status").textContent(), "");
     await html.getByRole("link", { name: /^最初の課題：/ }).click();
     assert.ok(pc.url().endsWith("#first-edit/1"));
+    await pc.goto(base + "#form-email/1");
+    const active = pc.locator('#course-nav a[aria-current][href="#form-email/1"]');
+    await active.waitFor();
+    assert.ok(await active.evaluate(link => {
+      const row = link.getBoundingClientRect();
+      const list = link.parentElement.getBoundingClientRect();
+      return row.top >= list.top && row.bottom <= list.bottom && list.bottom <= innerHeight;
+    }), "後半の単元でも現在の教材が一覧の表示範囲に入る");
     await pc.goto(base + "#first-edit/type");
     await pc.getByRole("textbox").fill("<h1>雨の図書館</h1>");
     await pc.getByRole("link", { name: "よみくむの学習パス" }).click();

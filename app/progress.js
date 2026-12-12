@@ -10,7 +10,7 @@ function isObject(value) {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }
 
-function validatedProgress(value) {
+function validatedProgress(value, recoverPosition = false) {
   if (!isObject(value) || value.version !== 1 || !isObject(value.units)) throw Error("形式");
   const units = {};
   for (const [id, item] of Object.entries(value.units)) {
@@ -32,15 +32,20 @@ function validatedProgress(value) {
     }
     units[id] = clean;
   }
-  if (typeof value.last !== "string" || !/^[a-z0-9/-]{0,64}$/.test(value.last)) throw Error("位置");
-  return { version: 1, units, last: value.last };
+  // 旧版では 1.0 などのスライド番号がそのまま記録されていた。端末では位置だけを破棄する。
+  let last = value.last;
+  if (typeof last !== "string" || !/^[a-z0-9/-]{0,64}$/.test(last)) {
+    if (!recoverPosition) throw Error("位置");
+    last = "";
+  }
+  return { version: 1, units, last };
 }
 
 function readProgress() {
   if (storageProblem) return memoryProgress;
   try {
     const raw = localStorage.getItem(progressKey);
-    if (raw) memoryProgress = validatedProgress(JSON.parse(raw));
+    if (raw) memoryProgress = validatedProgress(JSON.parse(raw), true);
   } catch {
     storageProblem = true;
   }

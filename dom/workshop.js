@@ -314,9 +314,19 @@ function renderDom() {
     exercise.append(noteLabel);
   }
   domMain.append(model, phone, exercise, links);
-  if (position === "read") model.focus();
+  if (position === "read") {
+    model.focus();
+    model.scrollIntoView();
+  }
   if (position === "practice") (mode.value === "write" ? editor : build.querySelector("input")).focus();
 }
 document.querySelector("#skip").onclick = event => { event.preventDefault(); domMain.focus(); };
-window.addEventListener("hashchange", () => { domMain.focus(); renderDom(); });
+window.addEventListener("hashchange", () => {
+  renderDom();
+  // 見本と書きかけの課題を行き来するときは、移動先のフォーカスを保つ。
+  if (domMain.contains(document.activeElement)) return;
+  const heading = domMain.querySelector("h1");
+  heading.tabIndex = -1;
+  heading.focus();
+});
 renderDom();

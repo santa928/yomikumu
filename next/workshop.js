@@ -208,7 +208,12 @@ function write(lesson, rec) {
   area.value = rec.code ?? lesson.source; area.spellcheck = false; label.append(area);
   const feedback = note();
   const result = note();
-  area.oninput = () => { rec.code = area.value; save(); feedback.textContent = ""; };
+  area.oninput = () => {
+    rec.code = area.value;
+    save();
+    feedback.textContent = result.textContent = "";
+    file.value = "";
+  };
   const setup = pcSetup(lesson, feedback);
   setup.open = true;
   const upload = el("label", "手元の採点結果を読み込む ");
@@ -216,8 +221,10 @@ function write(lesson, rec) {
   file.onchange = async () => {
     const selected = file.files[0];
     if (!selected) return;
+    const current = () => file.isConnected && selected === file.files[0];
     try {
       const report = JSON.parse(await selected.text());
+      if (!current()) return;
       if (report.version !== 1 || report.course !== "yomikumu-next" || report.step !== lesson.id ||
           !Array.isArray(report.results) || !report.results.length || !report.results.every(row => typeof row.label === "string" && typeof row.passed === "boolean")) throw Error();
       const normal = source => source.replace(/\r\n/g, "\n").replace(/\n$/, "");
@@ -233,8 +240,9 @@ function write(lesson, rec) {
       const issue = report.results.find(row => !row.passed);
       if (!issue && report.passed === true) { rec.writeDone = true; save(); result.textContent = "できました。手元のサーバーで動作を確認しました。"; }
       else result.textContent = (report.results[0].passed ? "途中までできました。 " : "") + "次に確かめること　" + (issue?.label || lesson.hint);
-    } catch { result.textContent = "この課題の reports/" + lesson.id + ".json を選んでください。"; }
-    finally { file.value = ""; }
+    } catch {
+      if (current()) result.textContent = "この課題の reports/" + lesson.id + ".json を選んでください。";
+    } finally { if (current()) file.value = ""; }
   };
   screen.append(label, setup, feedback, upload, result, reveal("ヒント", el("p", lesson.hint)), reveal("書き方の一例", el("pre", lesson.answer)),
     jump("見本を読み直す", lesson.id + "/slide/1/write", "review"), jump("タップで組む", lesson.id + "/tap", "review"));

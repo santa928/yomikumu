@@ -63,6 +63,7 @@ const custom = { shelf: "gap-[1rem] flex-col min-[640px]:flex-row flex", theme: 
     await page.locator("#built-css").setInputFiles(path.join(folder,"shelf/shelf.css"));
     await page.getByText(/^読み込んだCSSで、幅639pxでは縦/).waitFor();
     await fill(custom);
+    assert.equal(await page.locator("#local-result").textContent(), "");
     const pending = page.waitForEvent("download");
     await page.getByRole("button", {name:"今の読書棚をZIPで保存"}).click();
     const download = await pending;

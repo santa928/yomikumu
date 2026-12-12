@@ -38,6 +38,16 @@ const url = process.env.TS_URL || pathToFileURL(path.join(__dirname,"../typescri
         ['type Question={points:number,text:string}; const questions:Question[]=[{points:1,text:"池"},{points:3,text:"星"}];',true],
         ['type Question={points:number,text:string}; const questions:Question[]=[{points:1,text:"池"}];',false]]
     };
+    await page.goto(url+"#infer/write");
+    await page.getByRole("textbox").fill("let points = 4;");
+    await page.getByRole("textbox").evaluate(async editor => {
+      const checking = document.getElementById("run-type").onclick();
+      editor.value = "const";
+      editor.dispatchEvent(new Event("input"));
+      await checking;
+    });
+    assert.equal(await page.locator("[data-grade]").textContent(), "", "編集中のコードに前の採点結果を表示しない");
+    assert.equal(await page.evaluate(() => stateTS.units.infer.writeDone), undefined);
     for(const [id,examples] of Object.entries(sets)) {
       await page.goto(url+"#"+id+"/write");
       for(const [source,pass] of examples) {
@@ -71,6 +81,8 @@ const url = process.env.TS_URL || pathToFileURL(path.join(__dirname,"../typescri
     await phone.getByText("1",{exact:true}).tap();
     await phone.getByRole("button",{name:"予測を確認"}).tap();
     await phone.getByText(/^正解です。/).waitFor();
+    await phone.locator('input[name="prediction"]:not(:checked)').first().tap();
+    assert.equal(await phone.locator("#feedback-ts").textContent(), "");
     await phone.getByRole("link",{name:"コードの練習へ"}).tap();
     await phone.getByText("number",{exact:true}).tap();
     await phone.getByText("3",{exact:true}).tap();
@@ -80,6 +92,14 @@ const url = process.env.TS_URL || pathToFileURL(path.join(__dirname,"../typescri
     assert.ok(state.units.annotate.quizDone && state.units.annotate.tapDone && !state.units.annotate.writeDone);
     assert.ok(await phone.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
     if(process.env.TS_SCREENSHOT) await phone.screenshot({path:process.env.TS_SCREENSHOT});
+    await phone.locator('[data-slot="0"]:not(:checked)').first().tap();
+    assert.equal(await phone.locator("[data-grade]").textContent(), "", "組み直したら前の採点結果を消す");
+    await phone.getByRole("link",{name:/^次へ/}).tap();
+    await phone.waitForFunction(() => stateTS.last === "check-run/slide");
+    assert.ok(await phone.locator("main h1").evaluate(heading => {
+      const bounds = heading.getBoundingClientRect();
+      return document.activeElement === heading && bounds.top >= 0 && bounds.bottom <= innerHeight;
+    }), "次の課題の見出しから読み始められる");
     assert.deepEqual(problems,[]);
     console.log("型付きクイズ4課題の正答・誤答・別解、診断行選択、型と実行別判定、TSX、保存、375pxタップを確認");
   } finally {await browser.close();}

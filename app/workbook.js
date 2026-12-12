@@ -68,14 +68,22 @@ function navFor(active) {
     isContents ? CourseContents.familyLink(isJs ? "javascript" : "html", "", true)
       : link(courseName + "の目次", isJs ? "javascript" : "home", "nav-home"));
   if (isContents) return;
+  const list = node("div", undefined, "chapter-links");
+  group.append(list);
   nav.append(group);
   const entries = isJs ? javascriptLessons.map(l => [l.id, l.title]) :
     [...lessons.map(l => [l.id, l.title]), ["studio", "卒業制作"]];
   for (const [id, title] of entries) {
     const a = link(title, id === "studio" ? id : unitRoute(id));
     if (id === active) a.setAttribute("aria-current", "page");
-    group.append(a);
+    list.append(a);
   }
+  function showCurrent() {
+    const current = list.querySelector("[aria-current]");
+    if (group.open && current) list.scrollTop = current.offsetTop - (list.clientHeight - current.offsetHeight) / 2;
+  }
+  group.addEventListener("toggle", showCurrent);
+  showCurrent();
 }
 
 function statusMessage() {
@@ -111,6 +119,7 @@ function transfer() {
     if (!file) return;
     try {
       const data = JSON.parse(await file.text());
+      if (file !== input.files[0]) return;
       const incoming = validatedProgress(data);
       const paths = data.paths === undefined ? null : YomikumuPaths.validate(data.paths);
       const stores = validatedStores(data.courses ?? {});
@@ -125,20 +134,25 @@ function transfer() {
       confirm.append(
         button("この記録を読み込む", () => {
           const local = readProgress();
-          try { restoreStores(stores); }
-          catch {
-            status.textContent = "進捗を保存できませんでした。この端末の空き容量と保存設定を確認してください。";
+          if (storageProblem) {
+            status.textContent = "この端末の記録を安全に更新できないため、読み込みを中止しました。空き容量と保存設定を確認してください。";
             return;
           }
-          writeProgress({
+          const progress = {
             ...local,
             last: incoming.last || local.last,
             units: { ...local.units, ...incoming.units },
-          });
-          if (paths) YomikumuPaths.restore(paths);
-          else if (incoming.last) {
-            const js = javascriptLessons.some(unit => unit.id === incoming.last.split("/")[0]);
-            YomikumuPaths.remember(js ? "javascript" : "html", incoming.last);
+          };
+          let resume = paths;
+          if (!resume && incoming.last) {
+            const course = javascriptLessons.some(unit => unit.id === incoming.last.split("/")[0]) ? "javascript" : "html";
+            resume = { last: course, positions: { [course]: incoming.last } };
+          }
+          try {
+            restoreStores(stores, progress, resume);
+          } catch {
+            status.textContent = "進捗を保存できませんでした。この端末の空き容量と保存設定を確認してください。";
+            return;
           }
           render();
           const result = document.getElementById("transfer-status");
@@ -149,6 +163,7 @@ function transfer() {
         }),
       );
     } catch {
+      if (file !== input.files[0]) return;
       status.textContent =
         "読み込めませんでした。よみくむから書き出した進捗ファイルを選んでください。";
     }
@@ -717,11 +732,9 @@ function render() {
   const pathPage = id === "paths" || id === "";
   if (!pathPage) navFor(id);
   if (lesson) {
-    const valid =
-      raw === "quiz" ||
-      ["write", "type", "build"].includes(raw) ||
-      (Number.isInteger(Number(raw)) && Number(raw) >= 1 && Number(raw) <= lesson.slides.length);
-    const part = valid ? raw : "1";
+    const slide = Number(raw);
+    const part = ["quiz", "write", "type", "build"].includes(raw) ? raw
+      : Number.isInteger(slide) && slide >= 1 && slide <= lesson.slides.length ? String(slide) : "1";
     currentRoute = unitRoute(id, part);
     if (part === "build" || (part === "write" && narrowScreen.matches)) buildPage(lesson);
     else if (part === "type" || part === "write") {
@@ -755,7 +768,14 @@ document.getElementById("skip").addEventListener("click", (e) => {
 });
 window.addEventListener("hashchange", () => {
   render();
-  if (!focusPathCard()) content.querySelector("h1").focus();
+  if (focusPathCard()) return;
+  content.querySelector("h1").focus({ preventScroll: true });
+  // 見出しの上にある単元名とスライド番号も一緒に見せる。
+  if (narrowScreen.matches && nav.querySelector(".chapter-menu")) {
+    content.scrollIntoView();
+  } else {
+    window.scrollTo(0, 0);
+  }
 });
 adoptPaddingDraft();
 if (location.pathname.endsWith("/padding.html")) {

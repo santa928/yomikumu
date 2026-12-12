@@ -25,7 +25,9 @@ function cpythonWorker() {
     try {
       const files = new Map();
       await Promise.all(Object.entries(assets).map(async ([name, text]) => {
-        const bytes = Uint8Array.from(atob(text), ch => ch.charCodeAt(0));
+        const bytes = Uint8Array.fromBase64
+          ? Uint8Array.fromBase64(text)
+          : Uint8Array.from(atob(text), ch => ch.charCodeAt(0));
         const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream("gzip"));
         files.set(name, await new Response(stream).arrayBuffer());
       }));

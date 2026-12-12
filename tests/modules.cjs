@@ -55,6 +55,11 @@ async function verifyModules(browser, base) {
     await run.click();
     await status.filter({ hasText: "できました" }).waitFor();
     assert.equal(await pc.locator(".code-result pre").textContent(), "舟（文字）\n2（数）\n窓（文字）\n5（数）");
+    await phone.setViewportSize({ width: 320, height: 812 });
+    await phone.goto(base + "#js-file-audit/type");
+    await phone.getByLabel("手元の問題集をコード欄に取り込む").waitFor();
+    assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    await phone.setViewportSize({ width: 375, height: 812 });
     await phone.goto(base + "#js-throw/2");
     await phone.locator("main [role=status]").filter({ hasText: "score.js の3行目" }).waitFor();
     if (process.env.SCREENSHOT_DIR) {

@@ -148,15 +148,26 @@ function tsCatalogue() {
     setTimeout(()=>URL.revokeObjectURL(url),30000);
   };
   document.getElementById("load-ts").onchange = async e => {
+    const input = e.target;
+    const file = input.files[0];
+    if (!file) return;
+    const current = () => input.isConnected && input.files[0] === file;
     try {
-      if (!e.target.files[0]) return;
-      const data = JSON.parse(await e.target.files[0].text());
+      const data = JSON.parse(await file.text());
+      if (!current()) return;
       if (!validateTS(data)) throw Error();
-      stateTS = data; persistTS(); tsCatalogue();
+      if (data.paths || data.courses) throw Error();
+      try { YomikumuPaths.replaceCourse("typescript", keyTS, data); }
+      catch {
+        document.getElementById("transfer-ts").textContent = "進捗を保存できませんでした。この端末の空き容量と保存設定を確認してください。";
+        return;
+      }
+      stateTS = data;
+      tsCatalogue();
       const transfer = document.getElementById("transfer-ts");
       transfer.closest("details").open = true;
       transfer.textContent = "進捗を読み込みました。";
-    } catch { document.getElementById("transfer-ts").textContent = "このコースの進捗ファイルを選んでください。"; }
+    } catch { if (current()) document.getElementById("transfer-ts").textContent = "このコースの進捗ファイルを選んでください。"; }
   };
 }
 function renderTSChapter(chapter, i) {
@@ -191,12 +202,17 @@ function tsQuiz(lesson, record) {
     `<label><input type="radio" name="prediction" value="${i}" ${record.choice === i ? "checked" : ""}>${escTS(option)}</label>`).join("")}</fieldset>
     <button>予測を確認</button></form><p role="status" id="feedback-ts"></p><a class="review" href="#${lesson.id}/slide">見本を読み返す</a>
     <a class="next" href="#${lesson.id}/${matchMedia("(max-width:720px)").matches ? "tap" : "write"}">コードの練習へ</a>`);
-  main.querySelector("form").onchange = e => { record.choice = Number(e.target.value); persistTS(); };
+  const feedback = document.getElementById("feedback-ts");
+  main.querySelector("form").onchange = e => {
+    record.choice = Number(e.target.value);
+    feedback.textContent = "";
+    persistTS();
+  };
   main.querySelector("form").onsubmit = e => {
     e.preventDefault();
     const ok = record.choice === answer;
     if (ok) { record.quizDone = true; persistTS(); }
-    document.getElementById("feedback-ts").textContent = record.choice === undefined ? "一つ選びましょう。" : (ok ? "正解です。" : "もう一度見本と比べましょう。") + explanation;
+    feedback.textContent = record.choice === undefined ? "一つ選びましょう。" : (ok ? "正解です。" : "もう一度見本と比べましょう。") + explanation;
   };
 }
 function tsPractice(lesson, view, record) {
@@ -214,25 +230,38 @@ function tsPractice(lesson, view, record) {
     ${panelTS()}<a class="review" href="#${lesson.id}/slide">この課題の見本を読み返す</a>
     <a class="next" href="#${nextPath}">${nextLabel}</a>`);
   const code = () => write ? main.querySelector("textarea").value : buildTS(lesson, picks);
-  if (write) main.querySelector("textarea").oninput = e => { record.write = e.target.value; persistTS(); };
+  const halt = document.getElementById("halt-type");
+  function clearCheck(message = "未実行") {
+    ++requestTS;
+    execution?.stop();
+    execution = undefined;
+    halt.disabled = true;
+    main.querySelector("[data-type]").textContent = "未検査";
+    main.querySelector(".ts-lines").replaceChildren();
+    main.querySelector("[data-run]").textContent = message;
+    main.querySelector("[data-dom]").replaceChildren();
+    main.querySelector("[data-grade]").textContent = "";
+  }
+  if (write) main.querySelector("textarea").oninput = e => { record.write = e.target.value; clearCheck(); persistTS(); };
   else {
     document.getElementById("assembled").textContent = code();
     for (const opt of main.querySelectorAll("[data-slot]")) opt.onchange = () => {
       const i = Number(opt.dataset.slot);
-      picks[i] = lesson.slots[i][1+Number(opt.value)]; persistTS();
+      picks[i] = lesson.slots[i][1+Number(opt.value)]; clearCheck(); persistTS();
       document.getElementById("assembled").textContent = code();
     };
   }
-  const halt = document.getElementById("halt-type");
   const run = async execute => {
     if (!write && picks.some(v=>v===null)) { main.querySelector("[data-grade]").textContent = "各欄からコードを一つずつ選びます。"; return; }
     halt.disabled = false;
-    await performTS(lesson,code(),main,{execute,practice:true,onPass:() => { record[view+"Done"] = true; persistTS(); }});
-    halt.disabled = true;
+    const checking = performTS(lesson,code(),main,{execute,practice:true,onPass:() => { record[view+"Done"] = true; persistTS(); }});
+    const current = requestTS;
+    await checking;
+    if (current === requestTS) halt.disabled = true;
   };
   document.getElementById("check-type").onclick = () => run(false);
   document.getElementById("run-type").onclick = () => run(true);
-  halt.onclick = () => { ++requestTS; execution?.stop(); halt.disabled=true; main.querySelector("[data-run]").textContent="停止しました。下書きから再開できます。"; };
+  halt.onclick = () => clearCheck("停止しました。下書きから再開できます。");
 }
 function routeTS() {
   ++requestTS; execution?.stop(); execution=undefined;
@@ -261,6 +290,11 @@ function routeTS() {
   else if (view === "quiz") tsQuiz(u,rec);
   else tsPractice(u,view,rec);
 }
-window.addEventListener("hashchange", () => { routeTS(); main.focus(); });
+window.addEventListener("hashchange", () => {
+  routeTS();
+  const heading = main.querySelector("h1");
+  heading.tabIndex = -1;
+  heading.focus();
+});
 document.querySelector(".skip").onclick = e => { e.preventDefault(); main.focus(); };
 routeTS();

@@ -75,6 +75,16 @@ async function verifyDom(id, answers, demo, course = "dom") {
       }
       assert.equal(await phone.evaluate(key => domState.tasks[key].passed, id+"/"+(i+1)), undefined);
       assert.ok(await phone.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      if (i === 0 && answers.length > 1) {
+        for (const page of [pc, phone]) {
+          await page.getByRole("link", { name: /^次へ/ }).click();
+          await page.waitForFunction(() => domState.last.endsWith("/2"));
+          assert.ok(await page.locator("main h1").evaluate(heading => {
+            const bounds = heading.getBoundingClientRect();
+            return heading === document.activeElement && bounds.top >= 0 && bounds.bottom <= innerHeight;
+          }), "次の課題の見出しから読み始められる");
+        }
+      }
     }
     assert.equal(answers.length, await pc.evaluate(id => domUnits.find(u => u.id === id).steps.length, id));
     if (process.env.DOM_CAPTURE) await phone.screenshot({ path: process.env.DOM_CAPTURE });

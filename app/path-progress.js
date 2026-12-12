@@ -110,7 +110,7 @@ function exportStores() {
   return validatedStores(data);
 }
 
-function restoreStores(data) {
+function restoreStores(data, progress, paths) {
   const writes = [];
   for (const [course, incoming] of Object.entries(data)) {
     const { key, groups, position } = courseStores[course];
@@ -118,16 +118,8 @@ function restoreStores(data) {
     const current = raw ? validatedStores({ [course]: JSON.parse(raw) })[course] : {};
     const merged = { ...current, ...incoming, [position]: incoming[position] || current[position] || "" };
     for (const field of groups) merged[field] = { ...current[field], ...incoming[field] };
-    writes.push({ key, raw, value: JSON.stringify(merged) });
+    writes.push([key, merged]);
   }
-  const saved = [];
-  try {
-    for (const record of writes) { localStorage.setItem(record.key, record.value); saved.push(record); }
-  } catch (error) {
-    for (const record of saved.reverse()) {
-      if (record.raw === null) localStorage.removeItem(record.key);
-      else localStorage.setItem(record.key, record.raw);
-    }
-    throw error;
-  }
+  if (progress) writes.push([progressKey, progress]);
+  YomikumuPaths.saveImport(writes, paths && YomikumuPaths.merge(paths));
 }

@@ -13,10 +13,12 @@ function hasSeats(text, seats) {
   const compact = text.replace(/\s/g, "");
   return seats === 0 ? compact.includes("満席") : new RegExp("残席" + seats + "(?![0-9])").test(compact);
 }
+// next dev は初回の移動時にページをコンパイルする。低速なPCでも生成を待ってから採点する。
+const navigationTimeout = 15000;
 async function goByLink(page, link, pathname) {
   if (!await link.isVisible()) return false;
   await Promise.all([
-    page.waitForURL(url => url.pathname === pathname, { timeout: 4000 }),
+    page.waitForURL(url => url.pathname === pathname, { timeout: navigationTimeout }),
     link.click(),
   ]);
   return true;
@@ -60,7 +62,7 @@ async function submitTown(page, town) {
   if (await form.evaluate(node => node.method.toLowerCase()) !== "get") return false;
   const path = new URL(page.url()).pathname;
   await Promise.all([
-    page.waitForURL(url => url.pathname === path && url.searchParams.get("town") === town, { timeout: 4000 }),
+    page.waitForURL(url => url.pathname === path && url.searchParams.get("town") === town, { timeout: navigationTimeout }),
     button.click(),
   ]);
   const response = await page.reload();
