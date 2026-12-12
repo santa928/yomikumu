@@ -12,12 +12,12 @@ const typeLessons = [
     slides: [
       {
         title: "色を決めるファイルを用意する",
-        body: "作者名だけ紺色にしたいので、ink.css という別のファイルに下の一行を保存しました。まだHTMLにはその場所を伝えていないので、見本の作者名は元の色です。",
+        body: "これまでは教材がHTMLとCSSを組み合わせていました。今回は別のファイル ink.css に作者名の色を書きました。HTMLがまだこのファイルを読み込んでいないので、作者名は元の色です。",
         html: captionText, sheetCode: true,
       },
       {
         title: "HTMLにファイルの場所を知らせる",
-        body: "link タグでCSSファイルを読み込みます。rel=\"stylesheet\" でCSSであることを示し、href にファイル名を書きます。作品の本文はそのままで、作者名だけが下のCSSで指定した紺色になりました。link は画面に文字を出さないタグです。",
+        body: "link タグを使うと、ページを開いたときにCSSファイルを読み込めます。rel=\"stylesheet\" でCSSであることを示し、href にファイル名を書きます。a と違い、押せる文字は出ません。ここでは作者名だけが紺色になりました。",
         html: '<link rel="stylesheet" href="ink.css">\n' + captionText, sheetCode: true,
       },
     ],
@@ -31,7 +31,7 @@ const typeLessons = [
       task: "作者名だけを紺色にしましょう。用意した ink.css を読むように、ファイルの場所を直してください。",
       hint: "rel はすでに指定されています。href のファイル名を paper.css から ink.css に変更します。",
       answer: '<link href="ink.css" rel="stylesheet">\n' + captionText,
-      build: { code: '<link rel="①" href="②">\n' + captionText, slots: [["ファイルの役割", "stylesheet", "author"], ["読むファイル", "paper.css", "ink.css"]] }, review: 1,
+      build: { task: "作者名だけを紺色にする ink.css を読み込みます。link にファイルの役割と名前を指定してください。", code: '<link rel="①" href="②">\n' + captionText, slots: [["ファイルの役割", "stylesheet", "author"], ["読むファイル", "paper.css", "ink.css"]] }, review: 1,
     },
   },
   {

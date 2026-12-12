@@ -32,6 +32,18 @@ function namedElement(parent, selector, text) {
   return [...parent.querySelectorAll(selector)].find((node) => node.textContent.trim() === text);
 }
 
+// ブラウザはまず断片をそのまま探し、次に日本語などを復号した id を探す。
+function fragmentTarget(link) {
+  if (!link?.hash) return null;
+  const id = link.hash.slice(1);
+  const doc = link.ownerDocument;
+  try {
+    return doc.getElementById(id) || doc.getElementById(decodeURIComponent(id));
+  } catch {
+    return null; // 入力途中の % などで採点を止めない。
+  }
+}
+
 function comesAfter(node, previous) {
   return Boolean(node && previous && !previous.contains(node) &&
     (previous.compareDocumentPosition(node) & Node.DOCUMENT_POSITION_FOLLOWING));

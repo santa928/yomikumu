@@ -8,8 +8,8 @@ function localInstructions(mode) {
   return `<section><h2>PCで自分のファイルを開く</h2>
     <p>${mode === "tap" ? "スマホの練習は上の「表示と答えを確かめる」で完了です。" : ""}書いたHTMLとCSSはZIPで保存できます。index.html には各カードに付けたクラス、input.css には自分で指定した色が入ります。</p>
     <button id="get-kit" type="button">今の読書棚をZIPで保存</button>
-    <ol><li>Docker と Compose が使えるPCでZIPを展開し、compose.yaml のあるフォルダーでターミナルを開きます。</li>
-    <li>次の一行を実行します。初回は Node のイメージと Tailwind CLI を取得するためネット接続が必要です。CLI が HTML のクラスから shelf.css を作ります。<pre>docker compose run --rm build</pre></li>
+    <ol><li>Docker と Compose が使えるPCでZIPを展開します。compose.yaml があるフォルダーで、ターミナル（命令を入力する画面）を開きます。</li>
+    <li>次の一行を貼り付け、Enter キーを押します。必要な道具を取得するためネット接続が必要です。<pre>docker compose run --rm build</pre>入力待ちに戻ったら、同じフォルダーに shelf.css ができたか確認します。</li>
     <li>同じフォルダーの index.html をブラウザで開き、幅を狭めたり広げたりして2枚のカードが縦並びから横並びに変わるかを確かめます。各カードの「本の紹介」も開いてみましょう。</li>
     <li>index.html の書名や input.css の色を一か所変えたら、同じコマンドをもう一度実行し、開いたページを再読み込みします。</li></ol>
     <p>課題で指定した色と間隔のときに、生成したファイルを選ぶと、二つの幅と両方のテーマ色をこの画面でも確かめられます。</p>
@@ -57,9 +57,10 @@ function statusLocalInstructions(mode) {
     <ol>
       <li>Docker と Compose が使えるPCでZIPを展開し、compose.yaml のあるフォルダーでターミナルを開きます。</li>
       <li>次の一行を実行します。初回はNodeのイメージとTailwind CLIを取得するため、ネット接続が必要です。<pre>docker compose run --rm build</pre></li>
-      <li>同じフォルダーの index.html を開きます。「貸出中にする」を押すと文字は変わりますが、2状態の色は同じです。開発者ツールで状態の文字を選ぶと、要素の class には text-emerald-700 または text-rose-700 が入っています。</li>
+      <li>同じフォルダーの index.html を開きます。「貸出中にする」を押すと文字は変わりますが、2状態の色は同じです。状態の文字を右クリックして「検証」を選ぶと、開発者ツールで class に text-emerald-700 または text-rose-700 が入っていることを確認できます。</li>
       <li>生成された shelf.css をエディターで開き、<code>.text-emerald-700</code> と <code>.text-rose-700</code> を検索します。最初はどちらの色の指定も見つかりません。</li>
-      <li>status.js の statusClass を直します。利用可の available と貸出中の borrowed に、それぞれ上で選んだクラス名を文字列で書きます。書き方は「見本を一か所変える」で読み返せます。</li>
+      <li>エディターで status.js を開き、先頭の <code>function statusClass(state) {</code> から最初の行頭の <code>}</code> までを下の例に置き換えて保存します。続く <code>const statusText</code> から先はそのまま残します。
+        <details><summary>置き換えるコードを表示</summary><pre>${escapeText(mappedStatusClass)}</pre></details></li>
       <li>同じコマンドをもう一度実行します。新しい shelf.css を開いて同じ二つの名前を検索し、今度は両方に文字色の指定があることを確かめます。</li>
       <li>index.html を再読み込みして状態を切り替え、文字色を比べます。幅を狭めると縦、640px以上では横に並びます。Tabキーでボタンに移ると輪郭が見えます。</li>
     </ol>

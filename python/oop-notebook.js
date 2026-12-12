@@ -26,7 +26,7 @@
         code: prop + "\nbook = Log(6)\nbook.pages = 0\nprint(book.pages)", output: "0",
         quiz: ["0ページを許し、負だけを拒む条件は？", ["value <= 0", "value > 0", "value < 0", "value == 0"], 2, "0は許すので、0より小さい場合だけ拒みます。"],
         guide: exercise("0ページを拒んでしまう setter を直し、0以上を受け入れましょう。", prop.replace("value < 0", "value <= 0"), prop, [obs("正しい0への更新", "book.pages", 0)], "比較を < 0 に直します。", { after: "book = Log(4)\nbook.pages = 0" }),
-        write: exercise("上限を設け、0～10ページだけを許す Log を書きましょう。範囲外の更新は ValueError です。", "", prop.replace("value < 0", "value < 0 or value > 10"), [obs("両端は有効", "[low.pages, high.pages, invalid]", [0, 10, 2])], "下限・上限を調べてから _pages を書き換えます。", { after: "low = Log(4)\nhigh = Log(4)\nlow.pages = 0\nhigh.pages = 10\ninvalid = 0\nfor n in [-1, 11]:\n    try:\n        low.pages = n\n    except ValueError:\n        invalid += 1" }),
+        write: exercise("Log の pages に書き込める値を0～10に制限しましょう。0と10への更新は成功し、−1と11への更新では ValueError を起こします。", "", prop.replace("value < 0", "value < 0 or value > 10"), [obs("両端は有効", "[low.pages, high.pages, invalid]", [0, 10, 2])], "0より小さい、または10より大きいときに拒みます。二つの条件を or でつなぐと、どちらか一方でも当てはまれば True です。", { after: "low = Log(4)\nhigh = Log(4)\nlow.pages = 0\nhigh.pages = 10\ninvalid = 0\nfor n in [-1, 11]:\n    try:\n        low.pages = n\n    except ValueError:\n        invalid += 1" }),
       },
       {
         title: "不正な値を拒み、元の値を保つ", text: "6ページの記録に -2 を代入しようとすると「見直し」と表示されます。setter では値を保存する前に検査しているので、そのあと book.pages を読むと6が残っています。",
@@ -36,7 +36,7 @@
         write: exercise("準備済みの Log(4) を book に作り、負の −1 の書き込みを試します。ValueError のときは残った値を表示し、その後 8 に直して表示しましょう。", "", "book = Log(4)\ntry:\n    book.pages = -1\nexcept ValueError:\n    print(book.pages)\nbook.pages = 8\nprint(book.pages)", [check("失敗と復帰", "4\n8\n", { before: prop, observe: "book.pages", value: 8 })], "例外を受けた場所で保存値を表示し、その後に有効な値を入れます。"),
       },
       {
-        title: "len で返す件数をクラスで決める", text: "len(Shelf([])) は、作った Shelf の __len__ を呼びます。返すのは0以上の整数です。表示用の文章はここでは返しません。空なら0、一冊なら1になります。",
+        title: "len で返す件数をクラスで決める", text: "len はリストの要素の数を返します。たとえば len(['雲']) は1です。自分で作った Shelf にも len を使うために __len__ を定義します。中で書名のリストを数え、件数を0以上の整数で返します。",
         code: size + "\nprint(len(Shelf([])))\nprint(len(Shelf(['雲'])))", output: "0\n1",
         quiz: ["空の棚の __len__ が返すものは？", ["文字の '空'", "空リスト", "整数の0", "None"], 2, "len の役割は件数を一つの整数で伝えることです。"],
         guide: exercise("一冊多く数える Shelf を直し、入っている件数を返しましょう。", size.replace("len(self.titles)", "len(self.titles) + 1"), size, [obs("空・一冊・二冊", "[len(Shelf([])), len(Shelf(['月'])), len(Shelf(['月','舟']))]", [0, 1, 2])], "__len__ の戻り値から余分な1を取り除きます。"),

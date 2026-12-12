@@ -139,11 +139,33 @@ async function showSample(unit, values, name, settings, container, width) {
   await renderSample(frame, { ...base, ...unit.base, ...values }, settings);
 }
 
+// 見本のタイトルとクラスはプレビューと共通にし、説明に不要な属性や本文は省く。
+function exampleHtml(unit, value) {
+  const ex = unit.example;
+  const values = { ...unit.base, ...ex.base, [ex.part]: value };
+  if (ex.part === "action") {
+    return `<button class="${value}">しおりをはさむ</button>\n<button disabled class="${value}">貸出中</button>`;
+  }
+  const cards = sampleBookNames.map((name, index) => {
+    const names = index ? values.other ?? values.card : values.card;
+    const attr = names === undefined ? "" : ` class="${names}"`;
+    return `<article${attr}>${name}</article>`;
+  });
+  if (ex.part === "shelf") return `<section class="${value}">\n  ${cards.join("\n  ")}\n</section>`;
+  return cards.join("\n");
+}
+
 function slide(unit) {
   const ex = unit.example;
-  const state = unit.checks.find(check => check.state)?.state;
-  main.insertAdjacentHTML("beforeend", `<p>${unit.why}</p><p id="snippet-label"><strong>${ex.source ? "status.js" : partLabels[ex.part]}</strong>の変更する箇所</p>
-    <pre class="reading-code" id="snippet"></pre>${windowHtml()}${unit.widths ? widthTools() : ""}
+  const state = unit.checks.find(check => check.part === ex.part && check.state)?.state;
+  const theme = ex.base?.theme || unit.base?.theme;
+  const label = ex.source ? "JavaScript（status.js）" : ex.part === "theme" ? "CSSで色を定義" : partLabels[ex.part] + "のHTML（抜粋）";
+  main.insertAdjacentHTML("beforeend", `<p>${unit.why}</p>${unit.guide ? `<p>${unit.guide}</p>` : ""}
+    ${theme ? `<p><strong>用意したCSS</strong></p><pre class="reading-code">${escapeText(theme)}</pre>` : ""}
+    <p id="snippet-label"><strong>${label}</strong></p>
+    <pre class="reading-code" id="snippet"></pre>
+    ${ex.part === "theme" ? `<p><strong>色を使うHTML（抜粋）</strong></p><pre class="reading-code">${escapeText(exampleHtml(unit, ex.before))}</pre>` : ""}
+    ${windowHtml()}${unit.widths ? widthTools() : ""}
     <div class="tools"><button id="switch" type="button" aria-pressed="false">${ex.after ? "見本を一か所変える" : "指定を外して比べる"}</button>
     ${state && state !== "disabled" ? '<button type="button" id="state" aria-pressed="false">状態見本に切り替える</button>' : ""}</div>
     <p id="result" role="status"></p><a class="next" href="#${addr(unit, "quiz")}">表示を予測する</a>`);
@@ -154,7 +176,7 @@ function slide(unit) {
   const draw = () => {
     const value = changed ? ex.after : ex.before;
     document.getElementById("snippet").textContent = ex.source ? ex.source[Number(changed)] :
-      ex.part === "theme" ? value : `class="${value}"`;
+      ex.part === "theme" ? value : exampleHtml(unit, value);
     document.getElementById("switch").setAttribute("aria-pressed", String(changed));
     const settings = { state: statePreview ? state : "", titles: unit.titles,
       omitClassParts: ex.source && !changed ? ["card", "other"] : [] };
@@ -194,11 +216,32 @@ function quizView(unit, state) {
   };
 }
 
+function practiceGuide(unit, mode) {
+  const steps = unit.steps ? `<ol>${unit.steps.map(step => `<li>${step}</li>`).join("")}</ol>` : "";
+  const multiple = unit.fields.some(field => field.part !== "theme" && field.solution.includes(" "));
+  const tips = [];
+  if (mode === "tap") {
+    tips.push("候補を押して選び、もう一度押すと外せます。");
+    if (multiple) tips.push("一つの欄に複数のクラスを選べます。");
+  } else {
+    if (unit.fields.some(field => field.part !== "theme")) {
+      tips.push("class 欄には引用符の中のクラス名だけを書きます。");
+      if (unit.id === "padding") tips.push("例えば <code>class=&quot;p-4&quot;</code> なら <code>p-4</code> と入力します。");
+      if (multiple) tips.push("複数の名前は半角スペースで区切ります。");
+    }
+    if (unit.fields.some(field => field.part === "theme")) {
+      tips.push("テーマのCSS欄には <code>@theme { --color-名前: 色番号; }</code> の全体を書きます。");
+    }
+  }
+  return steps + `<p>${tips.join("")}</p>`;
+}
+
 function practice(unit, mode, state) {
   const draft = state[mode] ||= {};
   const next = readingUnits[readingUnits.indexOf(unit) + 1];
   main.insertAdjacentHTML("beforeend", `<p class="prompt">${unit.prompt}</p>
     ${unit.plain ? `<details open><summary>素のCSSで作った見本</summary><pre>${plainCard}</pre><div id="plain">${windowHtml()}</div></details>` : ""}
+    ${practiceGuide(unit, mode)}
     <form>${unit.fields.map(field => mode === "write" ?
     `<label class="code-field">${field.label || partLabels[field.part]}の${field.part === "theme" ? "CSS" : " class"}<textarea data-field="${field.part}" spellcheck="false" autocapitalize="off">${escapeText(draft[field.part] || "")}</textarea></label>` :
     `<fieldset data-field="${field.part}"><legend>${field.label || partLabels[field.part]}の指定を選ぶ</legend><div class="tokens">

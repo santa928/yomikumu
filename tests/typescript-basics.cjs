@@ -100,6 +100,12 @@ const url = process.env.TS_URL || pathToFileURL(path.join(__dirname,"../typescri
       const bounds = heading.getBoundingClientRect();
       return document.activeElement === heading && bounds.top >= 0 && bounds.bottom <= innerHeight;
     }), "次の課題の見出しから読み始められる");
+    for (const [id, notation] of [["generic","<T>"], ["async-paper","Promise<unknown>"]]) {
+      await page.goto(url + "#" + id + "/slide");
+      await page.waitForFunction(unit => stateTS.last === unit + "/slide", id);
+      assert.ok((await page.locator("main > p").first().innerText()).includes(notation),
+        "本文で型名を山括弧ごと読める · " + notation);
+    }
     assert.deepEqual(problems,[]);
     console.log("型付きクイズ4課題の正答・誤答・別解、診断行選択、型と実行別判定、TSX、保存、375pxタップを確認");
   } finally {await browser.close();}

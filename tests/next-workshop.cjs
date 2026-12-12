@@ -61,6 +61,9 @@ async function verifyNext() {
       await pc.goto(base + "#" + id + "/write");
       const editor = pc.getByRole("textbox", { name: file, exact: true });
       await editor.fill(answer);
+      const guide = await pc.locator("main details[open]").filter({ hasText: "docker compose" }).innerText();
+      assert.match(guide, /http:\/\/localhost:3090\/[a-z]/, id + " の確認先");
+      assert.ok(guide.includes("reports/" + id + ".json"), id + " の採点ファイル");
       if (id === lessons[0].id) {
         const report = { version: 1, course: "yomikumu-next", step: id, source: answer,
           passed: true, results: [{ label: "表示", passed: true }] };

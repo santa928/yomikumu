@@ -58,7 +58,7 @@ const reactTypedQuiz = {
  steps:[
   {
    language:"App.tsx",title:"問題データの型を決めて部品に渡す",
-   explain:"TSX では、JSX と一緒に値の型を書けます。この例の Question は、問題文と正答を持つデータの型です。受け取る値を{ question: Question }と決めると、存在しない名前は表示する前に型検査で見つかります。上部のimportはReactをこのファイルから使うための宣言です。",
+   explain:'TSX は JSX と TypeScript の型を一緒に書ける記法です。先頭で React を読み込み、Question という型に問題文 prompt と正答 answer を定めます。Prompt の括弧内で、最初の { question } は受け取る値、後の { question: Question } はその型です。見本では正答が先に見えてしまいます。',
    example:typedPrompt.replace("question.prompt}</h2>","question.answer}</h2>"),
    question:"出題する見出しで読む値はどれですか。",options:["question.answer","Questionという文字","question.prompt","正誤の状態"],correct:2,feedback:"問題文を入れたpromptを読み、正答は採点するときに使います。",
    task:"型付きの問題をPrompt部品へ渡し、正答でなく「海を照らす建物は？」という問題文をh2に表示してください。",
@@ -76,7 +76,7 @@ const reactTypedQuiz = {
   },
   {
    language:"App.tsx",title:"回答が不正解なら、ボタンで再回答できるようにする",
-   explain:"親に今の回答と判定を置き、採点時に関数を呼びます。状態を文字列三つの型に限ると、別の表記をうっかり代入した時も型検査で気づけます。正解するまでは採点を続けます。",
+   explain:'draft は回答、result は判定です。useState<…> の中に | で判定を3種類並べ、("未回答") で初期値を渡します。見本に「船」と入力して採点しましょう。「再回答」と出ますが、disabled が true になりボタンを押せません。どの判定で止めればよいでしょうか。',
    example:integrated.replace('disabled={result === "正解"}','disabled={result !== "未回答"}'),
    question:"誤答のすぐ後に残す操作はどれですか。",options:["終了しか押せない","正解にして進む","すべて消す","回答を書き直して採点"],correct:3,feedback:"誤答は再回答を表示し、修正して再度採点できるようにします。",
    task:"誤答の後にも回答を修正して採点できるよう、ボタンを止める条件を変えます。正解とリセットも確かめましょう。",
@@ -84,10 +84,24 @@ const reactTypedQuiz = {
   },
   {
    language:"App.tsx",title:"正解候補を配列にまとめ、どれかと一致するかを判定する",
-   explain:"二つの言い方を正解にするには、問題と正答の配列を一組にしてincludesで判定できます。見本の短い部品は「月」と「つき」の二つを表示します。",
-   example:reactImport+'function App() {\n  const accepted: string[] = ["月", "つき"];\n  return <p>{accepted.join("・")}</p>;\n}',
+   explain:'正解候補が複数あるときは、文字列の配列 string[] を使います。includes は、調べる値が配列に含まれていれば true を返します。見本の二つのボタンで、候補にある「つき」と候補にない「星」を比べてみましょう。',
+   example:reactImport+`function App() {
+  const accepted: string[] = ["月", "つき"];
+  const [answer, setAnswer] = React.useState("");
+  return <section>
+    <button onClick={() => setAnswer("つき")}>つき</button>
+    <button onClick={() => setAnswer("星")}>星</button>
+    <p>{answer && (accepted.includes(answer) ? "正解" : "もう一度")}</p>
+  </section>;
+}`,
    question:"「星」で誤答したあとに「つき」と送り直した結果はどれですか。",options:["誤答のまま","正解","未回答に戻る","送れない"],correct:1,feedback:"修正した回答を正答の配列で調べ直し、つきも正解として扱います。",
-   task:"型付きで問題「夜空の衛星は？」をh2に表示し、フォームの回答を採点します。「月」「つき」は前後の空白を除いて正解、それ以外なら「もう一度」。role=statusで「未回答」から結果へ移り、誤答は再回答可、正解で採点を停止。リセットで欄と判定を初期化してください。部品の分け方とstateを置く場所は自由です。",
+   task:'h2 の「夜空の衛星は？」に答えるフォームを作ります。role="status" の表示は「未回答」から始めます。「月」と「つき」は前後の空白を除いて「正解」、それ以外は「もう一度」です。正解したら採点を止め、「リセット」で最初に戻します。',
+   checkpoints:[
+    'h2 に問題文、role="status" の段落に「未回答」を表示します。正解候補は文字列の配列で用意します。',
+    '前の課題のように入力中の文字と判定を別々に保存します。送信時に trim() した回答を includes で調べます。',
+    '「星」で再回答でき、「 つき 」で正解になるか試します。正解したときだけ採点ボタンを止めましょう。',
+    '「リセット」で欄を空にして「未回答」に戻し、今度は「月」で採点できるか試しましょう。',
+   ],
    starter:reactImport,build:reactBuild(lantern,["quiz.accepted.includes(draft.trim())",'draft === "月"'],['disabled={stage==="正解"}','disabled={stage==="もう一度"}']),
    tests:[
     [t=>t.q("#root h2")?.textContent==="夜空の衛星は？" && t.q('[role="status"]').textContent==="未回答","問題を表示し、未回答から始めます。"],

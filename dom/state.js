@@ -38,7 +38,7 @@ const stateUnit = {
   steps:[
     {
       title:"クリックにまたがって件数を覚える", html:tallyHtml,
-      explain:"クリックの中で毎回let total = 0を実行すると、一回前の値が消えます。ボタンを二度押して表示を見てください。外側で一度だけ用意した変数なら、次の操作でも値を使えます。",
+      explain: "ボタンの onclick に関数を入れると、クリックのたびに呼ばれます。見本はその中で毎回 let total = 0 を実行します。二回押しても1のままです。最初に一度だけ 0 を入れるには、変数を作る行をどこに置くとよいでしょう。",
       example:`document.querySelector("#plus").onclick = () => {
   let total = 0;
   total += 1;
@@ -54,7 +54,7 @@ const stateUnit = {
     },
     {
       title:"操作する前から、最初の件数を表示する",html:tallyHtml,
-      explain:"この画面では表示に使う件数を変数 total に保存します。このように、操作の間も保持する値を「状態」と呼びます。関数 render を呼ぶと、その時点の件数を表示できます。見本は最初に3件を表示します。",
+      explain: "操作をまたいで使う値を「状態」と呼びます。ここでは件数を total に覚えます。render は自分で付けた関数名です。定義だけでは表示は変わりません。最後の render() で呼び出すから、開いた直後から「3件」と表示されます。",
       example:`let total = 3;
 function render() {
   document.querySelector("#count").textContent = total + "件";
@@ -82,7 +82,7 @@ document.querySelector("#plus").onclick = () => {
     },
     {
       title:"配列から行と件数を作る",html:answersHtml,
-      explain:"replaceChildren()は古い行を取り除きます。下のdrawは渡された配列の順に行を作り、同じ配列のlengthで件数を出します。",
+      explain: "draw(answers) と呼ぶと、配列が items に渡ります。replaceChildren() で一覧を空にしてから、forEach で「波」「雲」の順に一行ずつ作り、同じ配列の length を使って「2件」と表示します。",
       example:'const answers = ["波", "雲"];\n' + drawList + '\ndraw(answers);',
       question:"配列を3件に変えたとき、表示件数にも同じ変化を反映するにはどれを読みますか。",options:["最初の文字数","見出しの長さ","固定した2","表示に使う配列のlength"],correct:3,feedback:"行と件数を同じ配列から読み取れば、一緒に変化します。",
       task:"配列に「月」を一件加え、「波」「雲」「月」の3行と3件を表示してください。",
@@ -91,7 +91,7 @@ document.querySelector("#plus").onclick = () => {
     },
     {
       title:"元の一覧と絞り込み結果を分ける",html:filterHtml,
-      explain:"filterは条件に合う項目を新しい配列に集めます。includesは文字が含まれるかを調べます。全件を保存したanswersから毎回探せば、前の絞り込みを解除できます。",
+      explain: "見本では「雨音」と入力すると1件、「雨」だけでは0件です。=== は文字列全体を比べます。「雨音」に「雨」が含まれるかは \"雨音\".includes(\"雨\") で調べられます。filter にこの条件を渡すと「雨音」と「雨雲」の2件を新しい配列に取り出せます。",
       example:searchCode.replace('name.includes(field.value)','name === field.value'),
       question:"「雨」の後に「月」を探すとき、どの配列から探しますか。",options:["前回の2件","毎回元の3件","空の配列","件数だけ"],correct:1,feedback:"毎回元の回答から探せば、先ほど画面から消えていた月影も見つかります。",
       task:"完全に同じ文字だけを探す条件を、入力を含む名前に変更します。空の文字はすべての名前に含まれます。",
@@ -100,7 +100,12 @@ document.querySelector("#plus").onclick = () => {
     },
     {
       title:"練習：一覧を文字で絞り込み、解除で全件に戻す",html:filterHtml,
-      explain:"検索語・元の配列・表示に使う配列を分けて考えます。見本は二つの観測地から「丘」を含む地名の一覧を作ります。",
+      explain: "見本は「丘」を含む地名だけを表示します。検索欄の値を使うには field.oninput = render のように関数を登録します。render() と書くとその場で呼び出します。画面を開いたときにも一覧を出すため、この二つの書き方を使い分けます。",
+      checkpoints: [
+        "地名を配列に入れ、draw に渡して3件を表示する。",
+        "元の3件から毎回探し直す関数を作る。#filter で「丘」なら2件、「森」なら1件。",
+        "解除ボタンで検索欄を空にし、同じ関数をもう一度呼ぶ。コードで値を変えても input イベントは起きません。",
+      ],
       example:'const places = ["青の丘", "北の森"];\n'+drawList+'\ndraw(places.filter(place => place.includes("丘")));',
       question:"検索が0件で、そのあと解除したときの一覧はどうなりますか。",options:["ずっと0件","最後に消えた一件","元の全件","検索語一文字"],correct:2,feedback:"元の配列を保っていれば、解除で全件を表示できます。",
       task:"星を観測した場所を探せる一覧を作ります。「青の丘」「北の森」「丘の上」をこの順に表示してください。入力を含む地名とその件数（例：2件）を毎回表示し、解除で検索欄を空にして全3件へ戻します。見本のdraw関数を使えます。",

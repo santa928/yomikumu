@@ -3,6 +3,9 @@
 const deskRow = '<div class="bar">\n  <span>入口</span>\n  <span>展示室</span>\n</div>';
 const barFrame = ".bar { width: 180px; border: 1px solid; }\n.bar span { padding: 2px; border: 1px solid; }";
 const flexBar = barFrame + "\n.bar { display: flex; }";
+const unevenBar = flexBar + "\n.bar span:first-child { font-size: 24px; }";
+const topBar = unevenBar + "\n.bar { height: 80px; align-items: flex-start; }";
+const centeredBar = unevenBar + "\n.bar { height: 80px; align-items: center; }";
 const cardRow = '<div class="row">\n  <article>空</article>\n  <article>夜の小道</article>\n  <article>窓辺</article>\n</div>';
 const rowFrame = ".row { display: flex; width: 200px; border: 1px solid; }\n.row article { border: 1px solid; box-sizing: border-box; }";
 const wrappedRow = rowFrame + "\n.row { gap: 8px; flex-wrap: wrap; }\n.row article { flex-basis: 84px; }";
@@ -18,17 +21,17 @@ const flexLessons = [
     slides: [
       {
         title: "横並びの「入口」と「展示室」を縦に並べる",
-        body: "見本の「縦に積む」を押してください。Flexboxは、親要素の中で子要素を横や縦に並べる仕組みです。この例では .bar が親で、「入口」と「展示室」の span が子です。.bar の並べる向きを変えると、二つの表示が縦に並びます。",
+        body: "Flexboxは、親要素の中で子要素を並べる仕組みです。二枚の札（span）を囲む親の .bar に display: flex を指定すると、まず横に並びます。「縦に積む」を押して、.bar にどの指定が加わるか見てください。",
         html: deskRow, css: flexBar, tryCss: { label: "縦に積む", css: flexBar + "\n.bar { flex-direction: column; }" },
       },
       {
         title: "親と子で変わる場所が違う",
-        body: "下の例では span に display: flex を指定しています。これで変わるのは各 span の内側の配置です。二つの span の並びを変えるには、両方を囲む .bar に指定します。",
-        html: deskRow, css: barFrame + "\n.bar span { display: flex; }",
+        body: "親の .bar は横並びのまま、子の .bar span に縦に並べる指定を足しました。これが効くのは各札の内側です。一枚に一つずつ文字のまとまりがあるだけなので、見た目は変わらず、二枚の札は横に並んでいます。",
+        html: deskRow, css: flexBar + "\n.bar span { display: flex; flex-direction: column; }",
       },
       {
         title: "並んでいく向きを決める",
-        body: "flex-direction は並べる向きです。横書きのこの例では row が横、column が縦。並んでいく向きを主軸と呼びます。column に変えると主軸も縦になります。",
+        body: "今度は親の .bar に flex-direction: column を付けます。flex-direction は並べる向きです。横書きのこの例では、初めの値 row は横、column は縦です。札が並んでいく向きを主軸と呼びます。",
         html: deskRow, css: flexBar + "\n.bar { flex-direction: column; }",
       },
     ],
@@ -79,9 +82,8 @@ const flexLessons = [
     slides: [
       {
         title: "横並びのまま上下の中央にそろえる",
-        body: "横に並べた列で上下をそろえる向きは、主軸と直角です。この向きを交差軸と呼びます。align-items: center を親に付けると、文字サイズの違う札が同じ高さの中心でそろいます。",
-        html: deskRow, before: flexBar + "\n.bar { height: 80px; align-items: flex-start; }\n.bar span:first-child { font-size: 24px; }",
-        css: flexBar + "\n.bar { height: 80px; align-items: center; }\n.bar span:first-child { font-size: 24px; }",
+        body: "最初の札だけ :first-child で選び、文字を大きくしました。横並びのとき、主軸と直角の向き（交差軸）は上下です。親の align-items を flex-start から center に変えると、上端がそろっていた二枚の札の中心が同じ高さに来ます。",
+        html: deskRow, before: topBar, css: centeredBar,
       },
       {
         title: "縦に並べると中央は左右に移る",
@@ -95,11 +97,11 @@ const flexLessons = [
       reasons: ["縦に並べると交差軸は横です。", "この場合は上下の端へ配ります。", "色の指定です。", "間隔と、横のどこにそろえるかは別です。"],
     },
     exercise: {
-      field: "css", html: deskRow, css: flexBar + "\n.bar { height: 80px; align-items: flex-start; }",
+      field: "css", html: deskRow, css: topBar,
       task: "高さ80pxの .bar の中で、横に並ぶ二枚の札を上下の中央にそろえてください。各項目は元の高さを保ち、上下に余りを残します。",
       hint: "align-items を親に書きます。flex-start の代わりに中央を表す値を使います。",
-      answer: flexBar + "\n.bar { height: 80px; align-items: center; }",
-      build: { code: flexBar + "\n.bar { height: 80px; ①: ②; }", slots: [["上下をそろえる指定", "justify-content", "align-items"], ["中央の値", "center", "flex-start"]] }, review: 0,
+      answer: centeredBar,
+      build: { code: unevenBar + "\n.bar { height: 80px; ①: ②; }", slots: [["上下をそろえる指定", "justify-content", "align-items"], ["中央の値", "center", "flex-start"]] }, review: 0,
     },
   },
   {

@@ -16,7 +16,7 @@ tsLessons.push({
   probes:[trial("bonus(0)",3,"0点から3点になるようにします。"),trial("bonus(5)",8,"最初の点に3点を足して返しましょう。")]
 },{
   id:"callback",chapter:2,title:"別の関数を引数として渡す（コールバック）",
-  why:"apply の第2引数を変えると、同じ 3 点でも加点の方法を変えられます。(n: number) => number は「数を受けて数を返す関数」の型です。渡された関数は rule(n) のようにその場で呼びます。",
+  why:"矢印が2か所に出てきます。1行目の (v: number) => number は「数を受けて数を返す関数」という型です。2行目の v => v + 1 は実際に1を足す関数です。apply がこの関数を rule として受け取り、rule(3) を呼ぶと 4 になります。渡す関数だけを入れ替えてみましょう。",
   before:"function apply(n:number,rule:(v:number)=>number) {return rule(n);}\nconsole.log(apply(3,v=>v+1));",
   after:"function apply(n:number,rule:(v:number)=>number) {return rule(n);}\nconsole.log(apply(3,v=>v*2));",change:"渡す規則だけを2倍に変える",
   question:["関数 rule を呼び出し、4 点を渡す式は？",["rule + 4","4.rule","rule","rule(4)"],3,"関数名の後ろの括弧に点を入れて呼びます。"],
@@ -26,10 +26,10 @@ tsLessons.push({
   probes:[trial("judge(2,n=>n+3)",5,"渡した足し算の規則を呼びます。"),trial("judge(4,n=>n*2)",8,"異なる規則に差し替えても同じ関数を使います。"),trial("judge(0,n=>n+7)",7,"0点にも渡された規則を適用します。")]
 },{
   id:"generic",chapter:2,title:"渡した値と同じ型を保って返す（ジェネリクス）",
-  why:"題名なら文字、配点なら数を、元の型のまま次へ渡します。関数名の後ろの <T> は、呼ぶときに決まる型を一つ名付ける印です。引数と戻り値の型をどちらも T にすると、文字列を渡せば文字列、数値を渡せば数値が返ることを表せます。",
+  why:'keep("星") なら文字列、keep(7) なら数値を返したいとき、呼び出しごとに決まる型を <T> で T と名付けます。入力の v: T と戻り値の : T で同じ名前を使うと、渡した値と返る値の型が対応します。こうして複数の型で使える仕組みをジェネリクスといいます。',
   before:'function keep<T>(v:T):T {return v;}\nconsole.log(keep("星"));',after:'function keep<T>(v:T):T {return v;}\nconsole.log(keep(7));',change:"渡す値を数に変える",
   question:["keep(7) の結果に残る型の種類は？",["配列","数","文字だけ","必ず不明"],1,"渡した値の型を戻り値にも使うので、7 を渡すと数値が返ります。"],
-  prompt:"carry は文字・数など渡した値をそのまま返し、呼び出した側で元の型を保ちます。同じ関数を題名と点数に使います。",
+  prompt:"carry は渡された値をそのまま返します。初めのコードの unknown は型が不明という意味で、呼び出した側では結果を数や文字として使えません。関数名の後ろで型を一つ名付け、入力と戻り値の両方に使いましょう。",
   template:"function carry§(value: §): § {\n  return value;\n}",slots:[["型の名前を用意","<T>","<number>"],["入力の型","T","unknown"],["返す型","T","unknown"]],
   starter:"function carry(value:unknown):unknown { return value; }",contract:'const __carry:<T>(v:T)=>T=carry; const __name:string=carry("水"); const __n:number=carry(3);',contractHint:"同じ型が入出力に結び付くようにします。文字と数の両方が元の型で返ることを検査します。",
   probes:[trial('carry("風")',"風","題名は元の文字のまま返します。"),trial("carry(7)",7,"数を文字に変えずに返します。")]

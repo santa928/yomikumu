@@ -9,6 +9,13 @@ const expected = {
   python: { python: "Python基礎", "python-practice": "Python実践", "python-oop": "Python OOP" },
 };
 
+const reviewLessons = {
+  javascript: "index.html#first-edit/1", dom: "index.html#js-list-position/1",
+  typescript: "index.html#js-add/1", react: "index.html#js-parameter/1",
+  next: "react/index.html#components/3", tailwind: "index.html#padding/1",
+  "python-practice": "python/index.html#56/1/slide", "python-oop": "python/index.html#57/2/slide",
+};
+
 (async () => {
   const browser = await chromium.launch();
   try {
@@ -25,6 +32,10 @@ const expected = {
         assert.deepEqual(await entries.evaluateAll(sections => sections.map(section => section.dataset.course)), Object.keys(courses));
         for (const [id, title] of Object.entries(courses)) {
           const entry = page.locator(`.path-course[data-course="${id}"]`);
+          const review = reviewLessons[id] && new URL(reviewLessons[id], home).href;
+          if (review) {
+            assert.equal(await entry.locator("form .review").evaluate(link => link.href), review);
+          }
           const label = title + "の目次";
           await entry.getByRole("link", { name: label, exact: true }).click();
           const main = page.getByRole("main");
@@ -59,6 +70,11 @@ const expected = {
             await summary.focus();
             await page.keyboard.press("Enter");
             await prereqs.waitFor({ state: "visible" });
+            if (review) {
+              const reviewLink = extra.getByRole("link", { name: /^復習する/ });
+              assert.equal(await reviewLink.evaluate(link => link.href), review);
+              assert.ok(await reviewLink.isVisible());
+            }
             await page.keyboard.press("Space");
             await prereqs.waitFor({ state: "hidden" });
           }

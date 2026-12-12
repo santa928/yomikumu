@@ -57,7 +57,7 @@ function App() { return <WorkCard />; }`,
     },
     {
       title:"親から部品に表示する文字を渡す（props）",
-      explain:"props は、親が部品に渡した値をまとめたものです。<WorkCard title=\"月面\" />から来た文字はprops.titleで読めます。JSXの中でJavaScriptの値を表示する場所を{ }で囲みます。",
+      explain:'親の App が <WorkCard title="月面" /> と書くと、子の WorkCard には { title: "月面" } というオブジェクトが届きます。これが props です。見本では h2 に「props.title」とそのまま表示されます。JSX の本文で値を読みたい部分を { } で囲んでみましょう。',
       example:`function WorkCard(props) {
   return <h2>props.title</h2>;
 }
@@ -69,7 +69,7 @@ function App() { return <WorkCard title="月面" />; }`,
     },
     {
       title:"同じ部品を2回使い、別々の名前を表示する",
-      explain:"部品を二度書くと、それぞれ別のpropsを受け取ります。sectionの中に並べれば、同じ形で異なる作品名を見せられます。",
+      explain:'前の見本の WorkCard(props) を WorkCard({ title }) と書くと、受け取った props から title だけを取り出せます。h2 の中も {props.title} から {title} に変わります。二つの WorkCard にそれぞれどの文字が届くか確かめましょう。',
       example:`function WorkCard({ title }) { return <article><h2>{title}</h2></article>; }
 function App() {
   return <section>
@@ -93,7 +93,7 @@ function App() {
     },
     {
       title:"別ファイルの部品で二枚の作品カードを表示する",
-      explain:"export defaultでファイルの代表部品を渡し、別ファイルのimportで受け取れます。見本はNotice.jsxの部品をApp.jsxから呼びます。実習では新しくWorkCard.jsxとApp.jsxを書きます。",
+      explain:'前の課題のように、使う部品を App と同じファイルに書くことも、別のファイルに置くこともできます。見本では Notice.jsx が export default で部品を渡し、App.jsx の import が受け取ります。ファイル名の前の ./ は、同じフォルダーを指します。',
       example:joinReactFiles({"Notice.jsx":'export default function Notice({ text }) { return <p>{text}</p>; }',"App.jsx":'import Notice from "./Notice";\nfunction App() { return <Notice text="次の展示" />; }'}),
       question:"同じ部品で二枚の作品カードを表示するとき、それぞれの作品名はどこに書きますか。",options:["部品内に二つ固定","親から各カードのtitleへ","ファイル名にだけ書く","カードを呼ばない"],correct:1,feedback:"親の App から、作品名を title、紹介文を children として一枚ずつ渡します。",
       task:"WorkCard.jsxに、titleをh2、childrenをpにするarticle部品を作り、defaultで渡します。App.jsxから二枚を使い、順に「水面の月／鉛筆の習作」「冬の庭／小さな水彩」を表示してください。部品名・親の包み方は自由です。",

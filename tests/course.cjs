@@ -65,8 +65,11 @@ async function run() {
     await page.getByRole("link", { name: /^最初の課題：/ }).click();
     await page.getByRole("button", { name: "次の作品を表示" }).click();
     await page.frameLocator("main iframe").getByRole("heading", { name: "夕方の港" }).waitFor();
+    const firstSource = page.locator("main .sources pre").first();
+    assert.equal(await firstSource.textContent(), "<h1>夕方の港</h1>");
     await page.getByRole("button", { name: "最初の作品に戻す" }).click();
     await page.frameLocator("main iframe").getByRole("heading", { name: "朝の港" }).waitFor();
+    assert.equal(await firstSource.textContent(), "<h1>朝の港</h1>");
     if (process.env.SCREENSHOT_DIR)
       await page.screenshot({ path: path.join(process.env.SCREENSHOT_DIR, "first-edit.png") });
     for (const unit of units) {
@@ -105,6 +108,14 @@ async function run() {
           .waitFor({ timeout: 3000 });
       }
     }
+    await open("link/write");
+    const authorLink = '<a href="#作者">作者ノートへ</a><h2 id="作者">作者ノート</h2>';
+    await page.getByRole("textbox").fill(authorLink.replace("#作者", "#%"));
+    await confirm.click();
+    await says("行き先の id");
+    await page.getByRole("textbox").fill(authorLink);
+    await confirm.click();
+    await says("できました");
     await open("museum-link/1");
     const destinations = page.frameLocator("main iframe").first();
     await destinations.getByRole("link", { name: "受付へ" }).click();
@@ -161,6 +172,14 @@ async function run() {
     await page.getByRole("button", { name: "緑の指定を試す" }).click();
     await page.locator("pre").filter({ hasText: "color: green;" }).waitFor();
     assert.equal(await page.frameLocator("main iframe").locator("p").evaluate((el) => getComputedStyle(el).color), "rgb(0, 128, 0)");
+    await open("class/2");
+    const description = page.frameLocator("main iframe").locator("p").last();
+    const descriptionColor = () => description.evaluate(el => getComputedStyle(el).color);
+    assert.equal(await descriptionColor(), "rgb(0, 0, 0)");
+    await page.getByRole("button", { name: "両方の段落に指定する" }).click();
+    assert.equal(await descriptionColor(), "rgb(0, 0, 128)");
+    await page.getByRole("button", { name: "元の指定に戻す" }).click();
+    assert.equal(await descriptionColor(), "rgb(0, 0, 0)");
     await open("linked-css/1");
     const sample = page.frameLocator("main iframe").first();
     const authorColor = () => sample.locator(".author").evaluate((el) => getComputedStyle(el).color);
@@ -247,6 +266,16 @@ async function run() {
     await pairCss.fill(pair.answerCss.replace("teal", "#008080"));
     await confirm.click();
     await says("できました。条件を満たしています");
+    await open("flex-parent/2");
+    const barItems = page.frameLocator("main iframe").locator(".bar span");
+    await barItems.last().waitFor();
+    assert.ok(await barItems.evaluateAll(([a, b]) => a.offsetTop === b.offsetTop && a.offsetLeft < b.offsetLeft));
+    await open("across-axis/write");
+    await page.getByRole("textbox").fill(units.find(unit => unit.id === "across-axis").answer);
+    await confirm.click();
+    await says("できました");
+    assert.ok(await barItems.evaluateAll(([a, b]) => a.offsetHeight !== b.offsetHeight &&
+      Math.abs((a.offsetTop + a.offsetHeight / 2) - (b.offsetTop + b.offsetHeight / 2)) <= 1));
     const flexCases = [
       ["flex-parent", ".bar span{display:flex}", "二枚を囲んでいる", ".bar{display:inline-flex;flex-flow:column}"],
       ["along-axis", ".bar{width:180px;display:flex;justify-content:center}", "余りを二枚の間", ".bar{display:flex;width:180px}.bar span:last-child{margin-left:auto}"],
@@ -282,6 +311,12 @@ async function run() {
     assert.ok(works[0] === works[1] && works[2] === works[3] && works[0] < works[2]);
     await flexPreview.getByRole("link", { name: "受付へ" }).click();
     await flexPreview.locator("h2:target").filter({ hasText: "受付" }).waitFor();
+    await open("equal-tracks/1");
+    await page.getByRole("button", { name: "三列で並べる" }).click();
+    const gallery = page.frameLocator("main iframe").locator(".gallery article");
+    await gallery.last().waitFor();
+    const rows = await gallery.evaluateAll(cards => cards.map(card => card.offsetTop));
+    assert.ok(rows[0] === rows[2] && rows[2] < rows[3]);
     const gridCases = [
       ["equal-tracks", ".gallery{display:grid;gap:8px;grid-template-columns:repeat(2,1fr)}", "等幅の三列", ".gallery{display:grid;gap:8px;grid-template-columns:1fr 1fr 1fr}"],
       ["fitting-tracks", ".gallery{display:grid;gap:8px;grid-template-columns:1fr 1fr}", "広い幅では三枚", ".gallery{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}"],
@@ -489,7 +524,7 @@ async function run() {
     await sampleProfile.locator("h2:target").filter({ hasText: "作品" }).waitFor();
     const guidedCases = [
       ["reader-outline", answer => answer.replace("<h2>作品</h2>", "<p>作品</p>"), "3番目", answer => "<main>" + answer + "</main>"],
-      ["profile-entry", answer => answer.replace("#prints", "#wrong"), "作品の見出しへ", answer => answer.replaceAll("prints", "portfolio")],
+      ["profile-entry", answer => answer.replace("#prints", "#wrong"), "作品の見出しへ", answer => answer.replaceAll("prints", "作品一覧")],
       ["profile-stories", answer => answer.replace("池の形を一冊に綴じました。", "朝の光を青で刷りました。"), "水辺の本の作品名", answer => answer.replace("<li>手製本</li>", "<li><strong>手製本</strong></li>")],
     ];
     for (const [id, wrong, reply, alternate] of guidedCases) {
@@ -571,6 +606,10 @@ async function run() {
     await htmlEditor.fill(artwork);
     await mark.click();
     await says("完成です");
+    const savedArtwork = artwork.replaceAll("memo", "制作メモ");
+    await htmlEditor.fill(savedArtwork);
+    await mark.click();
+    await says("完成です");
     if (process.env.SCREENSHOT_DIR)
       await page.screenshot({ path: path.join(process.env.SCREENSHOT_DIR, "desktop.png") });
     const downloaded = page.waitForEvent("download");
@@ -583,6 +622,8 @@ async function run() {
     await standalone.goto(pathToFileURL(exportedPath).href);
     assert.equal(await standalone.locator("h1").textContent(), "紙の作品");
     assert.equal(await standalone.locator("article").count(), 2);
+    await standalone.getByRole("link", { name: "作者へ" }).first().click();
+    await standalone.locator("h2:target").filter({ hasText: "作者メモ" }).waitFor();
     await standalone.close();
 
     await open("home");
@@ -608,7 +649,7 @@ async function run() {
     assert.equal(await phone.getByText("四択をクリア ・ 記述をクリア").count(), expectedIds.length);
     await phone.getByRole("link", { name: "前回の続きへ", exact: true }).click();
     await phone.getByLabel("HTML", { exact: true }).waitFor();
-    assert.equal(await phone.getByLabel("HTML", { exact: true }).inputValue(), artwork);
+    assert.equal(await phone.getByLabel("HTML", { exact: true }).inputValue(), savedArtwork);
     const touch = await browser.newPage({ viewport: { width: 375, height: 812 }, hasTouch: true });
     touch.on("pageerror", (err) => errors.push(err.message));
     await touch.goto(base + "#link/1");

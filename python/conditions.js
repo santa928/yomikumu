@@ -14,7 +14,7 @@
     },
     lessons: [
       {
-        title: "「以上」の条件に境目の数が入るか確かめる", text: "9 >= 10 の結果は False、10 >= 10 の結果は True です。>= は「以上」を表します。比べた結果、条件に合えば True、合わなければ False になります。",
+        title: "「以上」の条件に境目の数が入るか確かめる", text: "9 >= 10 の結果は False、10 >= 10 の結果は True です。> は「より大きい」、>= は同じ値も含めた「以上」です。比べた結果、条件に合えば True、合わなければ False になります。",
         code: "print(9 >= 10)\nprint(10 >= 10)", output: "False\nTrue",
         quiz: ["空いている席が順に 9、10、11 のとき seats >= 10 は？", ["全部 True", "False、False、True", "False、True、True", "True、True、False"], 2, "10 と 11 は「10以上」に入ります。"],
         guide: exercise("空いている席がちょうど10席のときも True を出すよう、比較を一か所変えましょう。", "print(seats > 10)", "print(seats >= 10)", seats(["False\n", "True\n", "True\n"]), "ちょうど10席を含めるには >= が使えます。"),
@@ -32,7 +32,7 @@
         code: 'seats = 9\nif seats >= 10:\n    print("団体")\nelse:\n    print("個人")', output: "個人",
         quiz: ["ちょうど10席のときに通る側は？", ["else の側", "両方", "どちらも通らない", "if の側"], 3, "10 >= 10 は True なので、if の直下だけを通ります。"],
         guide: exercise("9席以下で「個人」、10席以上で「団体」になるよう、else の表示を変えましょう。", 'if seats >= 10:\n    print("団体")\nelse:\n    print("団体")', 'if seats >= 10:\n    print("団体")\nelse:\n    print("個人")', seats(["個人\n", "団体\n", "団体\n"]), "else の下の案内だけを「個人」にします。"),
-        write: exercise("seats が10以下なら「小会場」、11以上なら「大会場」と1行で表示しましょう。", "", 'if seats > 10:\n    print("大会場")\nelse:\n    print("小会場")', seats(["小会場\n", "小会場\n", "大会場\n"]), "ちょうど10席を「小会場」に含めましょう。"),
+        write: exercise("seats が10以下なら「小会場」、11以上なら「大会場」と1行で表示しましょう。", "", 'if seats > 10:\n    print("大会場")\nelse:\n    print("小会場")', seats(["小会場\n", "小会場\n", "大会場\n"]), "10以下は seats <= 10 と書けます。10席では「小会場」、11席では「大会場」になるか確認しましょう。"),
       },
       {
         title: "0から数えた位置を番号に変える", text: "position が0のときに「1」と表示するには、print(position + 1) と書きます。これで位置が0、1、2と進むにつれて、番号は1、2、3と増えます。",

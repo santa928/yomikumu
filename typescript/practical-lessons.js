@@ -44,7 +44,7 @@ tsChapters.push({
 
 tsLessons.push({
   id: "shared-result", chapter: practicalChapter, title: "ほかのファイルから同じ型を使う（import type）",
-  why: "採点した側と表示する側で、得点と結果の名前をそろえます。別ファイルから型を使うときは、定義側で export type、使う側で import type と書きます。見本には二つのファイルの役割を並べました。型の score だけを points に変えると、古い名前を読んでいる場所が型検査に出ます。",
+  why:'見本では型と表示の関数を1か所に置いて試します。score を points に変えると、古い名前 result.score を使っている行が型検査で分かります。実習でファイルを分けるときは types.ts に export type Result = … と書き、display.ts の先頭に import type { Result } from "./types.js"; と書いて同じ型を使います。',
   before: sharedExample, after: sharedExample.replace("score: number", "points: number"), change: "共有型の項目名だけを変える",
   question: [
     "共有型の項目名を points に変えた直後、result.score を読んでいた表示用の関数では何が起きますか。",

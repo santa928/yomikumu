@@ -66,7 +66,7 @@ const reactRoles = {
  steps:[
   {
    title:"操作に応じて次の値を決める関数を作る（reducer）",
-   explain:"reducerは前の状態と行いたい操作から次の状態を返す関数です。useReducerがその関数を使い、sendで渡した操作を処理します。同じ入力なら同じ結果を返すように書きます。exportは実習で規則だけを試すためにも使います。",
+   explain:'前の章では setCount で次の票数を決めました。今回は useReducer(reducer, 0) で 0 から始め、ボタンから send({type:"add"}) で操作を伝えます。reducer は前の件数 total と操作のデータ action を受け取り、次の件数を返す関数です。見本では1回押すと2件になります。export を残してこの関数だけでも試せるようにします。',
    example:reducerApp.replace("total + 1","total + 2"),
    question:"前の状態が2でaddを送った時、一つ増やす規則の戻り値はどれですか。",options:["0","2","3","操作名"],correct:2,feedback:"前の2に1を足した3を新しい状態として返します。",
    task:"addなら一つ増やし、ほかの操作では元の数を返すreducerに変えます。",
@@ -75,9 +75,9 @@ const reactRoles = {
   },
   {
    title:"操作の種類を渡してメモの追加と取消を分ける（action）",
-   explain:"actionは、どの操作をしたかを表すデータです。addではtextを末尾に加え、undoではslice(0, -1)で最後の一件を除いた配列を返します。渡された元の配列は変更しません。",
+   explain:'どの操作かを表すデータを action と呼びます。「メモを追加」を2回押し、「取消」を押しましょう。見本の slice(1) は2件目から後ろを残すため「展示2」が残ります。最後の1件だけを除くには、先頭から末尾の一つ手前までをコピーする slice(0, -1) が使えます。',
    example:memoApp.replace("notes.slice(0, -1)","notes.slice(1)"),
-   question:"A・Bの順に追加した後、一度取消すると何が残りますか。",options:["両方","Aだけ","Bだけ","空"],correct:1,feedback:"直前に足したBが消え、前のAだけ残ります。",
+   question:"A・Bの順に追加して、最後の1件を取り消すよう直した場合、何が残りますか。",options:["両方","Aだけ","Bだけ","空"],correct:1,feedback:"直前に足したBが消え、前のAだけ残ります。",
    task:"undoで先頭を消す見本を、最後の一件を取り消す規則に直してください。空の一覧の取消も試せます。",
    build:reactBuild(memoApp,["notes.slice(0, -1)","notes.slice(1)"],["[...notes, action.text]","[action.text]"]),
    tests:[[()=>{const r=training.read("App").reducer;const input=Object.freeze(["風","森"]);const a=r(input,{type:"undo"}),b=r(input,{type:"undo"});return a.join()==="風" && b.join()==="風" && input.length===2 && r([],{type:"undo"}).length===0 && r(input,{type:"add",text:"雨"}).join()==="風,森,雨";},"元の配列を保ち、addとundoが同じ入力で同じ結果を返すようにします。"],[t=>{training.click("button");training.click("button");training.click("button:nth-of-type(2)");return t.all("li").map(n=>n.textContent).join()==="展示1";},"実ボタンでも二回追加、一回取消で一件目を残します。"]],
@@ -93,7 +93,7 @@ const reactRoles = {
   },
   {
    title:"ボタンを押して入力欄にカーソルを戻す（ref）",
-   explain:"useRef(null) で作った entry を input の ref に指定すると、表示後は entry.current でその入力欄を参照できます。entry.current.focus() を呼ぶと、その欄で文字を入力できる状態に戻ります。",
+   explain:'見本でメモを入力してからボタンを押します。blur() は入力欄からフォーカスを外すため、そのままでは続きを打てません。useRef(null) で作った entry を input の ref に渡すと、表示後は entry.current がその欄を指します。focus() で欄に戻れます。',
    example:focusApp.replace("entry.current.focus();","entry.current.select(); entry.current.blur();"),
    question:"ボタンから入力欄へカーソルを戻すために使うのはどれですか。",options:["配列のlength","新しいメモの文字","reducerに入力欄を保存","ref.current.focus()"],correct:3,feedback:"refから実際の欄を読み、そこへフォーカスを動かします。",
    task:"ボタンから呼ばれる resume を直してください。押したあと、書きかけの文字を残したまま、入力欄に続きを入力できるようにします。",
@@ -106,6 +106,11 @@ const reactRoles = {
    example:contextApp,
    question:"表示設定の読み取りと、ボタンで入力欄に戻る操作に、それぞれ何を使いますか。",options:["設定はcontext、入力先はref","設定も入力先も配列に保存","両方を毎回初期化","設定はfocus、入力先は作品数"],correct:0,feedback:"部品に届く設定と、実際の入力欄に対する命令を分けます。",
    task:"同じ部品を二か所に置き、Provider の外側の p に「一般」、内側の p に「静音」と表示してください。見学メモ用の入力欄と「メモへ戻る」ボタンを作り、押すと書きかけの欄へフォーカスを戻してください。",
+   checkpoints:[
+    "まず見本の初期値を「一般」、Provider の値を「静音」に変えます。段落はどちらも useContext で表示します。",
+    "入力欄を加えて ref を渡します。前の課題で使った focus() を「メモへ戻る」から呼びます。",
+    "メモに「続き」と入力し、ボタンを押したあと文字が消えずに続きを打てるか試しましょう。",
+   ],
    starter:"",build:reactBuild(roleFinal,['value="静音"','value="一般"'],["input.current.focus()","input.current.blur()"]),
    tests:[[t=>t.all("#root p").map(n=>n.textContent).join("/")==="一般/静音","同じ部品を二か所で使い、各段落にその場所の設定を表示します。"],[t=>{training.input("input","書きかけ");training.click("button");return t.q("button").textContent==="メモへ戻る" && document.activeElement===t.q("input") && t.q("input").value==="書きかけ";},"ボタンから入力欄に実際に戻し、文字を保ちます。"], checkContextRange],
   },

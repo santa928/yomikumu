@@ -88,7 +88,7 @@ const reactWorks = {
  steps:[
   {
    title:"ボタンを押すたびに票数を増やす（useState）",
-   explain:"React の部品が次の表示にも引き継ぐ値を state と呼びます。useState(0) は、現在の値と、その値を更新する関数を返します。ボタンを押したときは setCount で票数の更新を頼みます。DOMの文字を直接書き換えず、Reactが新しい票数をもとに表示を更新します。この教材ではuseStateをすぐ使えます。",
+   explain:'React が次の表示にも引き継ぐ値を state と呼びます。useState(0) の 0 は最初の票数です。[count, setCount] で現在の値と更新用の関数を受け取ります。見本のボタンを押すと、onClick に渡した関数が動きます。n は直前の票数なので、n => n + 2 なら 0票、2票、4票と変わります。',
    example:voteApp.replace("n + 1","n + 2"),
    question:"現在値を使って一票増やす指定はどれですか。",options:["countを表示するだけ","setCount(n => n + 1)","useStateを押すたびに呼ぶ","戻り値を捨てる"],correct:1,feedback:"更新関数に前の値から次の値を作る関数を渡します。",
    task:"一回で2票の見本を、押すたびに一票ずつ増えるよう変えます。",
@@ -106,7 +106,7 @@ const reactWorks = {
   },
   {
    title:"元の配列を残して一覧に行を追加する",
-   explain:"mapで一件ずつliを作ります。keyはReactが前回と今回の同じ行を対応づける目印です。この見本では作品名が重複しないので、名前を目印に使えます。同名の行を扱う場合は、各データに付いた管理番号などを使います。[...works, 新しい値]は元の配列を残して新しい配列を作ります。",
+   explain:'「作品を追加」を押すと「水玉」が消えます。setWorks に渡す配列に新しい作品しか入っていないためです。[...works, "星"] なら、元の全件に「星」を加えた新しい配列になります。map は1件ずつ li に変えます。key は React が同じ行を見分ける目印です。今回は作品名が重ならないので名前を使えます。',
    example:addListApp.replace('[...works, "作品" + (works.length + 1)]','["作品" + (works.length + 1)]'),
    question:"元の水玉を残したまま新しい作品を追加する値はどれですか。",options:['["作品2"]',"works.length",'[...works, "作品2"]',"空の配列"],correct:2,feedback:"元の作品を展開した後に一件を付け足します。",
    task:"元の一覧をコピーして新しい作品を末尾に追加してください。ボタンを二度押すと、「水玉」「作品2」「作品3」の三行になります。",
@@ -115,7 +115,7 @@ const reactWorks = {
   },
   {
    title:"入力した文字を別の場所にもすぐ表示する",
-   explain:"valueにstateを渡し、onChangeで欄の現在値を受け取ります。入力中の値を状態として持てば、同じ文字を別の場所にもすぐ表示できます。",
+   explain:'「波」と入力すると onChange に渡した関数が動きます。e.target はその入力欄、e.target.value はいま入力した「波」です。setDraft がこの文字を保存し、次の表示で value={draft} が欄に反映します。下の段落にはまだ「下書き」と固定で書かれています。',
    example:controlledApp.replace("<p>{draft}</p>","<p>下書き</p>"),
    question:"編集中の文字を別のpにも表示したいとき、どの値を使いますか。",options:["最初の空文字","送信ボタン名","欄の幅","draft"],correct:3,feedback:"入力を受け取ったstateを、欄のvalueとpの両方に使います。",
    task:"入力した作品名を、その場で下のpにも表示してください。",
@@ -124,9 +124,9 @@ const reactWorks = {
   },
   {
    title:"フォーム送信で一覧に加える",
-   explain:"onSubmitでページ移動を止め、trimで空白を除いてから一覧へ渡します。登録できた時だけsetDraftで欄を空にします。今回の一覧は末尾に加えるだけなので添字をkeyにできます。",
+   explain:'送信すると form の onSubmit に渡した submit が呼ばれます。event.preventDefault() でページ移動を止め、入力を一覧に加えます。見本で空白を送ると、文字があると判定されて空のように見える行が増えます。trim() で両端の空白を除いてから、空なら return で処理を終えましょう。',
    example:entryBody.replace("const title = draft.trim();","const title = draft;"),
-   question:"空白だけを送った時にすることはどれですか。",options:["空の行を追加","追加せず入力に戻る","全行を消す","件数を増やす"],correct:1,feedback:"trimした文字が空なら、一覧を更新する前にreturnします。",
+   question:"空白を取り除くように直した後、空白だけを送ったらどうしますか。",options:["空の行を追加","追加せず入力に戻る","全行を消す","件数を増やす"],correct:1,feedback:"trimした文字が空なら、一覧を更新する前にreturnします。",
    task:"名前の両端の空白を除き、空白だけなら追加しないようにします。登録後は欄を空にしてください。",
    build:reactBuild(entryBody,["draft.trim()","draft"],['setDraft("");','setDraft(title);']),tests:workFormChecks,
   },
@@ -141,10 +141,27 @@ const reactWorks = {
   },
   {
    title:"フォーム・一覧・件数をつなぎ、注目表示も切り替える",
-   explain:"一覧に保存するのはid・作品名・注目の有無です。mapで対象のidに合う一件だけを{...元の作品, pick: 新しい値}に置き換えると、ほかの行はそのままです。下の例は二件の状態を文字で表示します。",
-   example:simpleApp('<ul>{[{id:1,pick:false},{id:2,pick:true}].map(w => <li key={w.id}>{w.pick ? "注目済み" : "注目"}</li>)}</ul>'),
-   question:"注目を切り替える時に残したい値の組み合わせはどれですか。",options:["件数だけ、入力を消す","入力稿とほかの作品","すべて初期化","選択した行だけに減らす"],correct:1,feedback:"変える一件を選び、入力中のstateとほかの行を保ちます。",
-   task:"入力フォーム・一覧・件数をそれぞれ部品にし、親からつなぎます。最初の作品は「木の舟」。空白だけは登録せず、登録後は欄を空にします。各liに作品名と「注目」ボタンを置き、押した行だけ「注目済み」に切り替えてください。件数をpに「1件」の形で出し、注目を変えても書きかけの入力を保ちます。",
+   explain:'まず一覧の1行だけで試します。親の App は子の Pick に作品と切り替え用の関数を渡します。子のボタンを押すと、その関数が親の値を更新します。{...work, pick: !work.pick} は作品名を保ち、注目の有無だけを反転した新しい作品です。',
+   example:`function Pick({ work, onToggle }) {
+  return <button onClick={onToggle}>
+    {work.title}　{work.pick ? "注目済み" : "注目"}
+  </button>;
+}
+function App() {
+  const [work, setWork] = useState({ title: "浜", pick: false });
+  function toggle() {
+    setWork({ ...work, pick: !work.pick });
+  }
+  return <Pick work={work} onToggle={toggle} />;
+}`,
+   question:"注目を切り替える時に残したい値の組み合わせはどれですか。",options:["件数だけ、入力を消す","書きかけの文字とほかの作品","すべて初期化","選択した行だけに減らす"],correct:1,feedback:"変える一件を選び、入力中のstateとほかの行を保ちます。",
+   task:"フォーム・一覧・件数を別々の部品にします。最初は li に「木の舟」、p に「1件」と表示します。空白だけの作品名は登録せず、登録後は欄を空にします。各行の「注目」を押すと、その行だけ「注目済み」に変わり、入力中の文字と件数は残ります。",
+   checkpoints:[
+    "親に作品の配列を置き、一覧に配列、件数にその長さを渡します。li に「木の舟」、p に「1件」を表示しましょう。",
+    "フォームから親へ両端の空白を除いた作品名を渡します。「波」「月」を追加し、3行と3件になるか確認します。",
+    "作品ごとに id を決めます。ボタンから親へ id を渡し、map でその作品だけ注目の有無を反転します。",
+    "次の作品名を書きかけにし、2行目を「注目済み」にします。ほかの行も入力中の文字もそのままですか。",
+   ],
    starter:"",build:reactBuild(liveShelf,["count={works.length}","count={0}"],["pick:!w.pick","pick:w.pick"],["draft.trim()","draft"]),
    tests:[
     [t=>t.q("#root li")?.textContent.includes("木の舟") && t.q("#root p")?.textContent==="1件","初めの作品と1件を表示します。"],

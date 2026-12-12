@@ -17,13 +17,13 @@ const repairLessons = [
     slides: [
       {
         title: "画像を移すと、前の場所には何が残る？",
-        body: "index.html の隣にあった port.png を assets フォルダーへ移しました。HTMLにはまだ前の場所が書かれているため、港の写真の代わりに説明が表示されます。下の実習ページでも同じ状態から調べられます。",
+        body: "index.html と同じ場所にあった港の写真 port.png を、assets フォルダーへ移しました。見本の img の src はまだ port.png のままです。ブラウザは前の場所を探すので、写真の代わりに「港に浮かぶ舟」と表示されます。",
         html: missingPrint,
         repairKit: true,
       },
       {
         title: "ブラウザが探した場所を確かめる",
-        body: "実習ページで写真を右クリックし「検証」を選びます。Network（ネットワーク）を開いて再読み込みすると、port.png の行に404が出ます。これはその場所にファイルがないという応答です。assets/port.png は「今のHTMLの隣の assets フォルダーにある port.png」を表します。",
+        body: "前の見本と src を比べましょう。assets/port.png は「assets フォルダーの中の port.png」です。PCでは「修正前のページを開く」から写真の説明を右クリックし、「検証」の Network（ネットワーク）を開いて再読み込みします。port.png が見つからないと、公開ページでは 404、保存したファイルでは読み込みエラーが出ます。",
         html: movedPrint,
         repairKit: true,
       },
@@ -66,10 +66,11 @@ const repairLessons = [
         css: competingColors,
       },
       {
-        title: "取り消し線のない指定を編集する",
-        body: "実習ページの「開催中の展示」を右クリックして「検証」を選びます。Styles（スタイル）を見ると、h2 の color には取り消し線が付き、.current の color が効いています。そこで gray を green に変えると、一つの見出しだけ緑になります。検証画面の編集は再読み込みで戻るので、手元ではCSSファイルにも同じ修正を保存します。",
+        title: "開催中の見出しだけを緑にする",
+        body: "「開催中だけ緑にする」を押し、.current の gray が green に変わるのを確かめましょう。PCでは修正前のページの「開催中の展示」を右クリックし、「検証」の Styles（スタイル）を開きます。h2 の色には取り消し線が付き、.current の色が効いています。検証中の編集は再読み込みで戻るので、修正は styles/exhibit.css に保存します。",
         html: exhibitTitles,
-        css: competingColors.replace("gray", "green"),
+        css: competingColors,
+        tryCss: { label: "開催中だけ緑にする", css: competingColors.replace("gray", "green") },
         repairKit: true,
       },
     ],

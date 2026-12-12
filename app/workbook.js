@@ -185,7 +185,7 @@ function home(isJs = false) {
   content.append(h, CourseContents.intro(course, "#" + unitRoute(units[0].id), resume && { href: resume }));
   const sections = isJs ? {
     "js-sign": "値を表示し、変数で計算する", "js-compare": "条件に応じて処理を分ける",
-    "js-call": "処理を関数にまとめる", "js-return-action": "関数の中の値を次の呼び出しに残す",
+    "js-call": "処理を関数にまとめる", "js-return-action": "発展　関数の中の値を次の呼び出しに残す",
     "js-title-list": "配列とオブジェクトで一覧を作る", "js-map-names": "一覧の変換・絞り込み・集計",
     "js-file-value": "ファイルを分けてコードを使う",
   } : {
@@ -333,11 +333,17 @@ function slidePage(lesson, position) {
     slide.body,
   );
   if (slide.code !== undefined) {
+    if (lesson.id === "js-return-action" && position === 0 && !revisit) {
+      const note = node("p", "ここから5単元は、得点を覚えておくカウンターを作る発展練習です。問題の一覧を先に作りたい人は、あとでこの章に戻れます。");
+      note.append(link("配列の基礎へ進む", unitRoute("js-title-list"), "review"));
+      content.append(note);
+    }
     scoreSlide(slide);
     slideLinks(lesson, position);
     return;
   }
   const examples = node("div", undefined, "slide-examples");
+  let source = slide.sheetCode ? fields(slide.html, inkCss, "ink.css") : fields(slide.html, slide.css);
   if (slide.repairKit) {
     const sample = node("a", "修正前のページを開く（新しいタブ）");
     sample.href = "html-css/repair-kit/index.html";
@@ -388,6 +394,7 @@ function slidePage(lesson, position) {
         const toggle = button("次の作品を表示", () => {
           const next = name.textContent === first;
           name.textContent = next ? slide.nextWork : first;
+          source.querySelector("pre").textContent = name.outerHTML;
           toggle.textContent = next ? "最初の作品に戻す" : "次の作品を表示";
         });
         examples.append(toggle);
@@ -395,7 +402,6 @@ function slidePage(lesson, position) {
     }
   }
   if (slide.before) content.append(details("変更前のコード", fields(slide.html, slide.before)));
-  let source = slide.sheetCode ? fields(slide.html, inkCss, "ink.css") : fields(slide.html, slide.css);
   if (slide.tryCss) {
     let changed = false;
     const toggle = button(slide.tryCss.label, () => {

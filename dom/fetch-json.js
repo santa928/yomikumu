@@ -141,7 +141,7 @@ const readingUnit = {
       options: ["response.status", "ファイル名", "本の配列", "ボタンの文字"],
       correct: 0,
       feedback: "応答の番号はresponse.statusで読みます。",
-      task: "選択欄に対応するファイル名を返す nextReadingFile() は用意済みです。そのファイル名を fetch に渡し、応答番号を表示します。「空の棚」では200、「最初だけファイルが見つからない」の最初の操作では404です。",
+      task: "練習のコードには fetch(nextReadingFile()) を用意しました。棚を選び直して押すたびに、結果欄に応答番号が出るよう、表示する値を変更してください。「空の棚」では200、「最初だけファイルが見つからない」の最初の操作では404です。",
       starter: readingClick + `
   result.textContent = response.ok;
 };`,
@@ -162,7 +162,7 @@ const readingUnit = {
       options: ["true", "false", "404", "ファイル名"],
       correct: 1,
       feedback: "404も応答です。response.okがfalseなので、本文を読む前に失敗時の処理へ進めます。",
-      task: "response.okを使い、読み進められる応答では「読めます」、404では「読めません」と表示します。",
+      task: "条件 ? A : B は、条件が true なら A、false なら B を使う書き方です。response.ok が true なら「読めます」、404では「読めません」と表示します。",
       starter: statusModel,
       build: [okModel.replace("response.ok", "response.《1》"), ["ok", "status"]],
       tests: [
@@ -179,7 +179,7 @@ const readingUnit = {
       options: ["200", "雲の地図", "風の標本", "空の配列"],
       correct: 2,
       feedback: "添字0は、配列の最初の要素を指します。",
-      task: '成功のときだけ response.json() で配列を読み、本を「 / 」でつないで表示します。例は「雲の地図 / 星の台所」です。',
+      task: '成功のときだけ await response.json() で本文を配列に変えましょう。join は配列の各要素を一つの文字列にまとめます。本を「 / 」でつないで表示します。例は「雲の地図 / 星の台所」です。',
       starter: dataModel.replace("await response.json()", "response"),
       build: [dataModel.replace("await response.json()", "《1》"), ["await response.json()", "response"]],
       tests: [

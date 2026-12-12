@@ -11,7 +11,7 @@ const javascriptChoiceLessons = [
     goal: "「以上」を一つの式にし、境目の前と後の真偽を試す。",
     slides: [
       { title: "3点ちょうども「3点以上」に含まれる？", body: "initialScore >= 3 は、開始点が3以上かを調べる式です。開始点を2にして実行すると false、3にすると true と表示されます。>= は左右の数が等しい場合も含みます。", code: "console.log(initialScore >= 3);", variableStart: true, inputs: [2, 3, 4] },
-      { title: "「より大きい」なら等しい点を含まない", body: "> に変えると、3点ちょうどは条件から外れます。真偽を見比べるときは、境目そのものを一度試しましょう。", code: "console.log(3 >= 3);\nconsole.log(3 > 3);" },
+      { title: "「より大きい」なら等しい点を含まない", body: "> に変えると、3点ちょうどは条件から外れます。逆向きの < は「より小さい」、<= は「以下」です。3点ちょうどを含むのは、どの行でしょうか。", code: "console.log(3 >= 3);\nconsole.log(3 > 3);\nconsole.log(3 < 3);\nconsole.log(3 <= 3);" },
     ],
     quiz: { prompt: "3点ちょうどで true になる式は？", options: ["3 > 3", "3 < 3", "3 >= 3", "3 + 3"], correct: 2,
       reasons: ["同じ数なので「より大きい」は false です。", "同じ数なので「より小さい」は false です。", ">= は同じ数も含みます。", "これは数の6を得る式です。"] },
@@ -54,9 +54,11 @@ const javascriptChoiceLessons = [
     id: "js-numbers", topic: "同じ手順を繰り返す", title: "処理を繰り返して連続した番号を表示する",
     goal: "一回分の表示を繰り返し、問題数がゼロのときは何も出さない。",
     slides: [
-      { title: "まず一問分だけ書く", body: "最初の番号は1です。一行に表示したら番号を1増やすと、同じ表示の行で二問目も書けます。問題が増えるたびに、この二行を手で足すのは大変です。", code: "let number = 1;\nconsole.log(number);\nnumber = number + 1;\nconsole.log(number);" },
-      { title: "for に開始値・条件・更新を書く", body: "for の丸かっこには、番号を1から始める指定、続ける条件、1回終わるたびに行う更新を順に書きます。<= は「以下」です。questionCount は選んだ問題数です。3問と0問で、コンソールの行数を比べましょう。",
+      { title: "まず二問分の番号を表示する", body: "最初の番号は1です。1を表示したら番号を1増やし、同じ表示の行でもう一度 number を読みます。三問目も表示するなら、最後の二行をもう一度書くことになります。", code: "let number = 1;\nconsole.log(number);\nnumber = number + 1;\nconsole.log(number);" },
+      { title: "for に開始値・条件・更新を書く", body: "for の丸かっこは ; で三つに分けます。最初に一度だけ番号を1にし、番号が問題数 questionCount 以下なら波かっこの中で表示します。表示の後に番号を1増やし、また条件を調べます。3問なら、番号が4になったところで止まります。",
         code: numberLoop, variableStart: true, inputs: [3, 0, 1], inputLabel: "問題数" },
+      { title: "表示する前に条件を確かめる", body: "問題数を1にすると、1 < 1 は false、1 <= 1 は true です。最後の番号まで表示するには、どちらを for の条件に使えばよいでしょうか。次に問題数を0にして「見本を実行」を押すと、最初の番号からどちらも false になります。",
+        code: "const number = 1;\nconsole.log(number < questionCount);\nconsole.log(number <= questionCount);", variableStart: true, inputs: [1, 0, 3], inputLabel: "問題数" },
     ],
     quiz: { prompt: "問題数が0です。番号1から、番号が問題数以下の間だけ表示すると何行出る？", options: ["1行", "0行", "3行", "いつまでも続く"], correct: 1,
       reasons: ["最初から 1 <= 0 が false です。", "最初の条件が false なので表示する行へ進みません。", "3問のときの行数です。", "続ける条件が最初から成立しません。"] },

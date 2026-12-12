@@ -100,7 +100,7 @@ const keyboardLessons = [
       task: "「こちら」を「受付時間を読む」に変え、訪問メモのラベルと欄を結び、矢印には「受付は右です」という代替文を付けてください。",
       hint: "まずリンクの文字、次に for と id、最後に img の alt を確かめます。",
       answer: nameControls,
-      build: { code: '<a href="#hours">①</a>\n<p><label for="note">訪問メモ</label><input id="note"></p>\n<img src="arrow.png" alt="②">\n<h2 id="hours">受付時間</h2>', slots: [["意味が伝わるリンク名", "こちら", "受付時間を読む"], ["矢印の案内", "画像", "受付は右です"]] }, review: 0,
+      build: { task: "訪問メモの欄とラベルは結んであります。リンクの行き先が受付時間だと伝わる言葉と、矢印の代わりに読める案内を選びます。", code: '<a href="#hours">①</a>\n<p><label for="note">訪問メモ</label><input id="note"></p>\n<img src="arrow.png" alt="②">\n<h2 id="hours">受付時間</h2>', slots: [["意味が伝わるリンク名", "こちら", "受付時間を読む"], ["矢印の案内", "画像", "受付は右です"]] }, review: 0,
     },
   },
   {

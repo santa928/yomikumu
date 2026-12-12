@@ -22,11 +22,11 @@ tsLessons.push({
   probes:[trial("stage","waiting","最初は回答前の waiting にします。")]
 },{
   id:"narrow", chapter:1, title:"状態を確かめてから、得点の項目を読む",
-  why:'Answer のうち、points を持つのは kind が "scored" の場合だけです。先に "waiting" の場合の値を return すると、残りの行では TypeScript が a の型を絞り込み、a.points を読めます。',
+  why:'縦線 | でオブジェクトの形も二つ並べられます。a: Answer は、関数に渡す a がどちらかの形だという意味です。回答前は kind しかないため、最初の見本でいきなり a.points を読むと型エラーになります。回答前に return で関数を終えると、残りの行では採点済みに絞り込めます。',
   before:answerState+'\nfunction pointsLabel(a: Answer) { return a.points + "点"; }\nconsole.log(pointsLabel({kind:"waiting"}));',
   after:answerState+'\nfunction pointsLabel(a: Answer) {\n  if (a.kind === "waiting") return "未回答";\n  return a.points + "点";\n}\nconsole.log(pointsLabel({kind:"waiting"}));',change:"回答前の表示を先に返す",
   question:["回答前の Answer から読める項目は？",["points","hint","text","kind"],3,"kind は両方の状態にあります。points は採点済みのときだけ使えます。"],
-  prompt:'result(a) は waiting のとき「受付中」、scored のときはその点数に「点」を付けます。0点や5点でも使えるようにしてください。',
+  prompt:'result(a: Answer): string の閉じ括弧の後ろの : string は「文字列を返す」という指定です。waiting のときは「受付中」、scored のときは点数に「点」を付けて返します。0点や5点でも確かめます。',
   template:answerState+'\nfunction result(a: Answer): string {\n  if (a.kind === §) return §;\n  return §;\n}',
   slots:[["先に見る状態",'"waiting"','"scored"'],["回答前の文字",'"受付中"','"終了"'],["得点の表示",'a.points + "点"','"1点"']],
   starter:answerState+'\nfunction result(a: Answer): string {\n  return a.points + "点";\n}',
@@ -34,7 +34,7 @@ tsLessons.push({
   probes:[trial('result({kind:"waiting"})',"受付中","回答前は「受付中」を返しましょう。"),trial('result({kind:"scored",points:0})',"0点","kind が scored なら、0 点のときも points を使います。"),trial('result({kind:"scored",points:5})',"5点","実際の点数を表示します。")]
 },{
   id:"optional", chapter:1,title:"省略できる項目を安全に読む",
-  why:'すべての問題にヒントがあるとは限りません。hint?: string の ? は省略可能の印です。hint ?? "ヒントなし" は、値がないときだけ右の案内を使います。空文字は値の一つです。',
+  why:'hint?: string の ? はヒントを省略できる印です。省略すると card.hint は undefined になります。?? は左側が undefined か null のときに右側の案内を使います。空文字 "" はそのまま残ります。',
   before:hintShape+'\nconst card:Card={text:"星",hint:"夜空"};\nconsole.log(card.hint ?? "ヒントなし");',
   after:hintShape+'\nconst card:Card={text:"星"};\nconsole.log(card.hint ?? "ヒントなし");', change:"問題からヒントだけを外す",
   question:["hint を指定しなかったとき、card.hint の値は？",["数の0","空白文字","undefined（値がない）","true"],2,"省略した項目を読むと undefined です。"],

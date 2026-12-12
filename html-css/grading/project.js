@@ -23,7 +23,7 @@ function checkProject(docs) {
   for (const [i, card] of cards.entries()) {
     const targets = new Set([...card.querySelectorAll("a[href]")]
       .filter(a => a.textContent.trim() && a.hash)
-      .map(a => phone360pxDoc.getElementById(a.hash.slice(1)))
+      .map(fragmentTarget)
       .filter(target => target && !target.closest("article") && target.textContent.trim()));
     if (!targets.size)
       return i + 1 + "件目の作品から、このページの作者メモへ移動できるリンクを付けましょう。";

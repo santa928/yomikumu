@@ -112,7 +112,12 @@ function renderDom() {
   const model = section("見本を読む");
   model.id = "example";
   model.tabIndex = -1;
-  model.append(node("p", step.explain), node("pre", step.excerpt || step.example));
+  model.append(node("p", step.explain));
+  if (step.introHtml) {
+    model.append(node("strong", "操作する前のHTML"), node("pre", step.html), node("strong", "JavaScript"));
+  }
+  model.append(node("pre", step.excerpt || step.example));
+  if (step.trace) model.append(node("p", step.trace));
   if (step.excerpt) {
     const full = node("details");
     full.append(node("summary", "見本のコードをすべて読む"), node("pre", step.example));
@@ -294,7 +299,15 @@ function renderDom() {
   }
   mode.onchange = () => { state.mode = mode.value; saveDom(); showMode(); };
   showMode();
-  exercise.append(node("p", step.task), markup, modeLabel, build, write, review);
+  exercise.append(node("p", step.task));
+  if (step.checkpoints) {
+    const steps = node("ol");
+    for (const text of step.checkpoints) steps.append(node("li", text));
+    const plan = node("details");
+    plan.append(node("summary", "迷ったら、作る順番を確認する"), steps);
+    exercise.append(plan);
+  }
+  exercise.append(markup, modeLabel, build, write, review);
   const links = node("div");
   links.className = "parts";
   links.append(route("単元の目次へ", id));

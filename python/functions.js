@@ -22,14 +22,14 @@
         title: "呼ぶたびに別の値を渡す", text: "def show_price(count): の count は、受け取る値に付けた名前（仮引数）です。show_price(2) と呼ぶと、渡した 2（引数）を count として使います。次に show_price(4) と呼ぶと count は 4 です。* は掛け算です。",
         code: "def show_price(count):\n    print(count * 100)\nshow_price(2)\nshow_price(4)", output: "200\n400",
         quiz: ["show_price(3) の表示は？", ["100", "200", "300", "count"], 2, "今は count が3なので、3 × 100 を表示します。"],
-        guide: exercise("単価を50円に変え、show_price に2枚と4枚を渡すと各金額が出るようにしましょう。", "def show_price(count):\n    print(count * 100)\nshow_price(2)\nshow_price(4)", "def show_price(count):\n    print(count * 50)\nshow_price(2)\nshow_price(4)", [check("2枚と4枚、その後に1枚", "100\n200\n50\n", { observe: "show_price(1)", value: null })], "関数の中で、受け取った count に単価50を掛けます。"),
+        guide: exercise("単価を50円に変え、show_price に2枚と4枚を渡すと各金額が出るようにしましょう。採点では教材がもう一度、1枚で呼びます。", "def show_price(count):\n    print(count * 100)\nshow_price(2)\nshow_price(4)", "def show_price(count):\n    print(count * 50)\nshow_price(2)\nshow_price(4)", [check("2枚と4枚、その後に1枚", "100\n200\n50\n", { observe: "show_price(1)", value: null })], "関数の中で、受け取った count に単価50を掛けます。"),
         write: exercise("券の枚数 count を受け取り、1枚80円で計算した合計金額を表示する関数 bill を作りましょう。1枚、3枚の順に呼んでください。採点では5枚でも試します。", "", "def bill(count):\n    print(count * 80)\nbill(1)\nbill(3)", [check("1枚と3枚、その後に5枚", "80\n240\n400\n", { observe: "bill(5)", value: null })], "呼ぶときに変わる枚数を、関数の中の掛け算に使います。"),
       },
       {
         title: "計算した値を受け取る", text: "金額を次の計算に使うには、関数の中で return を書きます。この例では price(2) が 200 を返し、amount = price(2) でその 200 を amount に入れます。return は呼んだ側に値を渡すだけなので、表示は最後の print で行います。",
         code: "def price(count):\n    return count * 100\namount = price(2)\nprint(amount + 10)", output: "210",
         quiz: ["price(3) の返り値を amount に入れる行は？", ["price = amount(3)", "amount = price(3)", "print(amount)", "def amount(3):"], 1, "右で関数を呼び、戻ってきた値に左の名前を付けます。"],
-        guide: exercise("表示だけする price に、1枚100円の金額を返させましょう。この課題では定義だけを書き、採点が2枚・7枚で呼びます。", "def price(count):\n    print(count * 100)", "def price(count):\n    return count * 100", returnChecks("price", [200, 700]), "金額が見えていても、次の計算には return count * 100 で渡します。"),
+        guide: exercise("price が1枚100円で計算した金額を返すように直します。ここでは定義だけを書くので、実行して「表示なし」で大丈夫です。「別の条件でも採点」で2枚と7枚のときの返り値を確かめます。", "def price(count):\n    print(count * 100)", "def price(count):\n    return count * 100", returnChecks("price", [200, 700]), "金額が見えていても、次の計算には return count * 100 で渡します。"),
         write: exercise("1枚60円の代金を返す total を作り、total(3) の返り値を amount に入れ、その値に5円を足して表示しましょう。", "", "def total(count):\n    return count * 60\namount = total(3)\nprint(amount + 5)", [check("3枚と手数料", "185\n", { observe: "[amount, total(7)]", value: [180, 420] })], "関数で金額を return し、外の amount が受け取ってから5を足します。"),
       },
       {

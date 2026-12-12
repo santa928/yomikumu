@@ -15,11 +15,11 @@
       code: "limit = int(input())\nminutes = [15, 30, 60, 120]\nprint([m / 60 for m in minutes if m >= limit])" },
     lessons: [
       {
-        title: "空のリストに一件ずつ足す", text: "クラス入門では1冊ごとの状態を扱います。この章では、読書時間だけが並んだリストをまとめて扱うため、Book クラスは使いません。for で1件ずつ取り出し、60で割って時間に変え、新しいリスト hours に append で足します。元の minutes は分のままです。",
+        title: "空のリストに一件ずつ足す", text: "読書時間を分から時間に直します。hours = [] で空のリストを作り、append で末尾に値を1件ずつ追加します。/ は割り算です。30 / 60 を追加すると [0.5]、次に 60 / 60 を追加すると [0.5, 1.0] になります。元の minutes は変わりません。",
         code: "minutes = [30, 60]\nhours = []\nfor m in minutes:\n    hours.append(m / 60)\nprint(hours)", output: "[0.5, 1.0]",
         quiz: ["30分と60分を時間単位に直すと、記録は何件になりますか。", ["0件", "1件", "2件のまま", "60件"], 2, "一つの記録に対して一つを加えるので、値だけが変わります。"],
         guide: exercise("分のまま追加する見本を直し、時間にした一覧を表示しましょう。元の minutes は残します。", "hours = []\nfor m in minutes:\n    hours.append(m)\nprint(hours)", "hours = []\nfor m in minutes:\n    hours.append(m / 60)\nprint(hours)", cases(["[]", "[0.5]", "[0.25, 0.5, 1.0, 2.0]"]), "append の丸かっこの中で、分を表す m を60で割ります。"),
-        write: exercise("読書ごとに感想を書く5分を加えた別の一覧を作り、表示しましょう。元の minutes はそのまま残します。", "", "with_notes = []\nfor m in minutes:\n    with_notes.append(m + 5)\nprint(with_notes)", cases(["[]", "[35]", "[20, 35, 65, 125]"]), "新しいリストへ m + 5 を一件ずつ追加します。"),
+        write: exercise("読書時間に毎回5分ずつ足した新しい一覧を表示しましょう。元の minutes が [10, 20] なら [15, 25]、空なら [] です。元の minutes は変えません。", "", "with_notes = []\nfor m in minutes:\n    with_notes.append(m + 5)\nprint(with_notes)", cases(["[]", "[35]", "[20, 35, 65, 125]"]), "空のとき何も表示されない場合は、print が for の中に入っていないか確かめましょう。新しい一覧に m + 5 を追加し終えてから一度だけ表示します。"),
       },
       {
         title: "変換したリストを内包表記で作る", text: "[m / 60 for m in minutes] は、前の for と append と同じ一覧を1行で作ります。for m in minutes が1件ずつ選ぶところ、左の m / 60 が新しい一覧に入れる値です。これは内包表記と呼ばれます。手順が増えて読みにくくなったら、前の for で書いてかまいません。",

@@ -52,7 +52,7 @@ const loadingUnit = {
   steps:[
     {
       title:"データが届いたら処理する（then）",html:loadHtml,
-      explain:"loadQuestions()は教材に用意した関数です。少し待つと問題名の配列が届きます。loadQuestions() がすぐに返す Promise は、まだ届いていない結果を後で受け取るためのものです。読み込みに成功すると、then に渡した関数へ問題名の配列が届きます。見本は「遅い成功」で試しましょう。",
+      explain: "「遅い成功」を選び「問題を読む」を押すと、まず読込回数が増え、少し遅れて件数が出ます。教材の loadQuestions() がすぐ返すのは、後で結果を受け取るための Promise です。成功すると then に渡した関数が呼ばれ、names に「白い帆」「月の輪」の配列が入ります。",
       example:loadBindings+'\nbutton.onclick = () => {\n  loadQuestions().then(names => {\n    notice.textContent = names.length;\n  });\n};',
       question:"thenの中のnamesに入るものはどれですか。",options:["待ち時間","読込ボタン","届いた問題名の配列","空の画面"],correct:2,feedback:"サンプルの読込が成功したときに、問題名の配列が渡されます。",
       task:"「読込条件」で「遅い成功」を選んで試します。読み込みが終わったら、件数の代わりに問題一覧の先頭にある「白い帆」を表示してください。",
@@ -61,7 +61,7 @@ const loadingUnit = {
     },
     {
       title:"データが届くまで待ってから使う（await）",html:loadHtml,
-      explain:"asyncと付けた関数の中でawaitを使うと、その関数の続きは結果が届いてから進みます。待っている間も回答欄を操作できます。見本は先頭の問題名を表示します。",
+      explain: "前の見本で then に渡した関数の中に書いた処理を、今度は await の次の行に書きます。async を付けた関数で await loadQuestions() とすると、結果が届くまでこの関数の続きだけが待ちます。「遅い成功」で試すと、names[0] に最初の問題名が入ります。",
       example:loadBindings+'\nbutton.onclick = async () => {\n  const names = await loadQuestions();\n  notice.textContent = names[0];\n};',
       question:"awaitの次の行で使えるnamesはどれですか。",options:["タイマーの番号","届いた配列","ボタン","未入力の欄"],correct:1,feedback:"成功して待ち終わった後では、約束を表すPromiseから配列を受け取れます。",
       task:"表示する位置を一か所変えて、二番目の問題名「月の輪」を表示します。",
@@ -70,7 +70,7 @@ const loadingUnit = {
     },
     {
       title:"失敗を受け取り、もう一度読めるようにする",html:loadHtml,
-      explain:"失敗するとawaitの続きへ進めません。tryの中で読み、catchの中で失敗時の案内を出します。「最初の一回だけ失敗」で、もう一度押すと次は成功します。",
+      explain: "「最初の一回だけ失敗」を選び、二度試しましょう。最初は try の中で await が失敗し、残りの行を飛ばして catch の「終了」が出ます。もう一度押すと成功し、今度は catch を通らず「白い帆」と表示されます。",
       example:loadBindings+`
 button.onclick = async () => {
   try {
@@ -87,7 +87,7 @@ button.onclick = async () => {
     },
     {
       title:"読み込み中は連打を防ぎ、完了後にボタンを戻す",html:loadHtml,
-      explain:"disabledをtrueにするとボタンを続けて押せません。finallyに書いた処理は成功しても失敗しても通るので、必ずボタンを戻せます。",
+      explain: "二度続けて押して、読込回数を見てください。見本は読み込み前も後も disabled が false なので、待っている間にまた押せます。待つ間だけ true にし、成功時も失敗時も通る finally で false に戻します。",
       example:loadBindings+`
 button.onclick = async () => {
   button.disabled = false;
@@ -112,7 +112,13 @@ button.onclick = async () => {
     },
     {
       title:"練習：入力した内容を残してデータを読み直す",html:loadHtml,
-      explain:"問題を入れる一覧だけを描き直せば、別の回答一覧や入力途中の値は残ります。見本は固定の一件を問題の一覧へ描きます。",
+      explain: "見本は問題の一覧 #questions だけを空にして「帆の色」を追加します。下書きと登録済みの回答は別の場所にあるので残ります。課題では固定の一行を、読み込んだ配列から行を作る処理に置き換えます。",
+      checkpoints: [
+        "押したらボタンを無効にし、待っていることを知らせる。",
+        "try で問題を待つ。成功したら #questions を一度だけ空にしてから forEach で一行ずつ追加する。",
+        "catch で再試行を案内し、finally でボタンを有効に戻す。",
+        "下書きを変えて「最初の一回だけ失敗」を試す。続けて二度成功しても問題は2行のままか確認する。",
+      ],
       example:'const list = document.querySelector("#questions");\nlist.replaceChildren();\nconst row = document.createElement("li");\nrow.textContent = "帆の色";\nlist.append(row);',
       question:"失敗後も残したいものはどれですか。",options:["disabledの状態","待機表示だけ","回答と書きかけの文字","二重に追加した行"],correct:2,feedback:"再試行に必要なのは問題の読込なので、登録済みの回答と下書きはそのまま使います。",
       task:"読込中は「読込中」と表示して連打を止めます。失敗は「もう一度」で案内し、成功なら届いた名前を#questionsの行にします。毎回終了時にボタンを戻し、下書きと登録済み回答を保ち、読込済みの問題を重ねないでください。",

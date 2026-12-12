@@ -23,7 +23,7 @@
     demo: { prompt: "「5」と「紙」で試し、最後に出る作業記録の順番を比べましょう。", code: caught, input: "5", files: file },
     lessons: [
       {
-        title: "データを開き、読み、使い終えたら閉じる", text: "教材の Memo は、この画面のメモリにある一件を扱います。Memo(文字) で開き、note.read() で数を読み、note.close() で閉じます。events は実際に行った操作の記録です。",
+        title: "データを開き、読み、使い終えたら閉じる", text: "教材の memo.py にある Memo は、1件分の読書メモを扱うクラスです。作業記録はリスト events に残ります。Memo(文字) で開き、note.read() で数を読み、note.close() で閉じます。",
         files: file, code: start + 'note = Memo("4")\nprint(note.read())\nnote.close()\nprint(events)', output: "4\n['開く', '読む', '閉じる']",
         quiz: ["読んだ後に使わなくなったメモの操作は？", ["read を二度", "close を一度", "新しく開く", "events を消す"], 1, "使い終わった一件を close で閉じます。"],
         guide: exercise("閉じる行を一行足し、読んだ数を表示してからメモを閉じましょう。", start + "note = Memo(input())\nprint(note.read())", start + "note = Memo(input())\nprint(note.read())\nnote.close()", normal, "最後に note.close() を一度呼びます。", { files: file }),
@@ -44,7 +44,7 @@
         write: exercise("with でメモを開き、入力を整数に変換できたらその数を表示しましょう。変換できないときは、メモを閉じたあとで ValueError が呼び出し元に伝わるようにします。", "", managed, [checkLog("正常終了", "7\n", "7", three), check("例外が伝わる", "", { input: "紙", error: "ValueError", afterError: "list(events)", value: three })], "with の中で読みます。この課題では ValueError を自分で受け取らず、呼出元に伝えます。", { files: file }),
       },
       {
-        title: "with の開始時と終了時の処理を書く", text: "class Session に、with の開始時と終了時の処理をまとめます。開始時に __enter__ が返した値が as の後の current に入ります。self は今回作った Session 自身です。終了時には __exit__ が呼ばれます。ここで「閉じる」を記録して False を返すと、発生した例外が外へ伝わります。",
+        title: "with の開始時と終了時の処理を書く", text: "with Session() as current: で __enter__ が呼ばれます。return self で作ったばかりの Session 自身を current に渡します。終了時は __exit__ が呼ばれ、例外の種類・値・発生場所を kind、value、trace で受け取ります。ここで False を返すと例外が外の except に届きます。",
         code: "events = []\n" + manager + "\n" + use, input: "紙", output: "読めません\n['読む', '閉じる']",
         quiz: ["__exit__ が例外を外へ伝える返し方は？", ["return True", "return 100", "return False", "return '成功'"], 2, "True を返すと例外を処理済みにします。ここでは False で伝えます。"],
         guide: exercise("session.py の __exit__ を直し、ValueError が main.py に伝わるようにしましょう。「紙」を入力すると「読めません」と操作の記録が表示されます。", manager.replace("return False", "return True"), manager, [check("整数で終了", "4\n['読む', '閉じる']\n", { input: "4" }), check("例外で終了", "読めません\n['読む', '閉じる']\n", { input: "紙" })], "__exit__ で False を返すと、外側の except が例外を受け取れます。", { targetFile: "session.py", main: "from session import Session\nfrom session import events\n" + use, filePrefix: "events = []\n" }),

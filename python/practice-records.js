@@ -39,7 +39,7 @@
         write: exercise("pages という整数項目を一つ持つ dataclass の BookLog を作りましょう。採点が0ページと18ページの記録を作ります。", "", "from dataclasses import dataclass\n@dataclass\nclass BookLog:\n    pages: int", [yesNo("[BookLog(0).pages, BookLog(18).pages, hasattr(BookLog, '__dataclass_fields__')]", [0, 18, true], "二つの記録を作成")], "class の前に @dataclass、内側に pages: int を置きます。"),
       },
       {
-        title: "入力が0以上の整数か実行中に調べる", text: "isinstance(n, int) は n が整数として扱えるかを調べます。and は二つの条件が両方 True のときだけ True。0分を許し、負の分と数字の文字を拒む検証を作ります。ここでは入力は整数または文字です。",
+        title: "入力が0以上の整数か実行中に調べる", text: "ここでは整数と文字列を受け取ります。まず isinstance(n, int) で整数かを調べます。and は左が True のときだけ右も調べます。整数の0は両方に当てはまります。文字列の「2」は左が False なので、数との大小を比べずに False が返ります。",
         code: valid + '\nprint(valid(0))\nprint(valid(-1))\nprint(valid("2"))', output: "True\nFalse\nFalse",
         quiz: ["0以上の整数を許す検査で、境界を確かめる入力は？", ["5と6だけ", "0と−1", "空リストだけ", "2と3だけ"], 1, "0を許し、すぐ隣の−1を拒むことを個別に見ます。"],
         guide: exercise("0分を除いてしまう見本を直し、0以上の整数だけを許す valid を作りましょう。", valid.replace(">= 0", "> 0"), valid, [yesNo("valid(3)", true, "正の数"), yesNo("valid(0)", true, "0分を含む"), yesNo("[valid(-1), valid('2')]", [false, false], "不正な値")], "種類を調べる条件を残し、0に等しい場合を許します。"),
@@ -53,11 +53,11 @@
         write: exercise("負の読書時間を拒むことを assert で検査してください。負の値を許す誤実装で止まるテストにします。", "", "assert valid(-1) == False", [check("正しい検証", "", { before: valid }), check("負の値を許す誤りを検出", "", { before: "def valid(n):\n    return isinstance(n, int)", error: "AssertionError" })], "期待する False を、負の具体例で確かめます。"),
       },
       {
-        title: "記録を一つずつ検査し、with で後片付けする", text: "with notes as rows: で読書記録のリストを受け取り、1件ずつ時間を調べます。不正な値なら raise ValueError(...) で例外を起こします。最後に表示する notes.closed は終了処理の回数です。正常なときも例外が起きたときも1になります。",
+        title: "記録を一つずつ検査し、with で後片付けする", text: "with で受け取った記録を1件ずつ調べます。not は条件を逆にするので、valid が False のときに raise ValueError(...) で例外を起こします。正しい値なら total += row.minutes で合計に時間を足します。どちらの場合も with を出るときに1回閉じます。",
         files: archive, code: "from archive import Notes, valid\nnotes = Notes([0, 15])\n" + aggregate(0) + "\nprint(notes.closed)", output: "15\n1",
         quiz: ["不正な記録で raise した場合、with の後片付けは？", ["行われない", "二度行う", "with を抜けるときに一度行う", "次の実行まで待つ"], 2, "with を抜ける途中で Notes の終了処理が動きます。"],
         guide: exercise("合計の初期値を直し、0分以上の記録をすべて合計しましょう。数字以外・負の入力には「記録を確認」と表示します。", aggregate(0).replace("total = 0", "total = 1"), aggregate(0), totals(0, ["0", "105", "記録を確認", "0"]), "一件も読まないときの結果から、合計の初期値を決めます。", { files: archive }),
-        write: exercise("Notes を with で開き、件数を数えましょう。正しい記録の個数を表示し、不正が一つでもあれば「記録を確認」と表示します。", "", aggregate(0).replace("total += row.minutes", "total += 1"), totals(0, ["0", "4", "記録を確認", "1"]), "記録を検証後、分の値の代わりに1ずつ足します。", { files: archive }),
+        write: exercise("用意された notes を with で開き、正しい記録の個数だけを表示しましょう。0分も1件です。不正な値が1件でもあれば、件数を表示せずに「記録を確認」と表示します。", "", aggregate(0).replace("total += row.minutes", "total += 1"), totals(0, ["0", "4", "記録を確認", "1"]), "まず空の一覧で0が出るか確かめましょう。次に、正しい記録ごとに1を足します。件数の print は for の後、try の中に置きます。", { files: archive }),
       },
       {
         title: "別の条件で読書時間を集計する", text: "同じ記録でも調べたいことは変わります。すべての時間を検査し、条件に合う分だけ足します。空、境界ぴったり、不正値を別々のテスト入力にすると、直す場所を見つけやすくなります。",

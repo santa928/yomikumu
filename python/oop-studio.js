@@ -32,7 +32,7 @@
         write: exercise("「夜」を一度設定し、同じ設定を pages と title の二つの関数へ順に適用して a、b に入れましょう。", "", "night = mark('夜')\na = night(pages)\nb = night(title)", [obs("一設定を二関数へ", "[events, a(2), b('雲')]", [["設定夜", "適用夜", "適用夜"], 2, "本:雲"], "events = []\n" + apply + "\n" + twoJobs)], "night を2回呼び、1回目に pages、2回目に title を渡します。"),
       },
       {
-        engine: "skulpt", title: "関数を呼ぶたびに1件記録する", text: "内側の wrapper は、関数を呼んだそのときに動きます。設定と適用は一度だけでも、実際の呼び出しが二回なら呼出の記録は二件です。",
+        engine: "skulpt", title: "関数を呼ぶたびに1件記録する", text: "mark('青')(pages) は、前の例の plan = mark('青') と plan(pages) を続けて書いた形です。返ってきた wrapper を tracked(3) で呼ぶと「呼出青」が1件増えます。もう一度呼んでも「設定青」と「適用青」は増えません。",
         code: "events = []\n" + call + "\n" + job + "\ntracked = mark('青')(pages)\nprint(tracked(3))\nprint(events)", output: "3\n['設定青', '適用青', '呼出青']",
         quiz: ["正しい順番は？", ["設定→適用→呼出", "適用→設定→呼出", "呼出→設定→適用", "設定→呼出→適用"], 0, "設定を選び、関数に付けてから、値を渡して使います。"],
         guide: exercise("tracked をもう一度呼び、3、5の二件を表示してから events を表示しましょう。", "tracked = mark('青')(pages)\nprint(tracked(3))\nprint(events)", "tracked = mark('青')(pages)\nprint(tracked(3))\nprint(tracked(5))\nprint(events)", [check("二回の呼出", "3\n5\n['設定青', '適用青', '呼出青', '呼出青']\n", { before: "events = []\n" + call + "\n" + job })], "設定をやり直さず、tracked(5) を追加します。"),
@@ -43,14 +43,14 @@
         code: counts + "\n" + twoJobs + "\nblue = counter('青')\nred = counter('赤')\na = blue(pages)\nb = blue(title)\nc = red(pages)\na(3)\nb('月')\nprint(a.history)\nprint(c.history)", output: "['青', '青']\n[]",
         quiz: ["青の二関数を一回ずつ、赤の一関数を一回呼んだ件数は？", ["青1・赤2", "両方3", "青2・赤1", "どちらも0"], 2, "history は同じ設定の間で共有し、別設定には別リストがあります。"],
         guide: exercise("赤の関数にも青の設定を付けた誤りを直し、a と b の記録を別々にします。両方を一回ずつ呼びます。", "blue = counter('青')\nred = counter('赤')\na = blue(pages)\nb = blue(pages)\na(1)\nb(3)", "blue = counter('青')\nred = counter('赤')\na = blue(pages)\nb = red(pages)\na(1)\nb(3)", [obs("設定別の記録", "[a.history, b.history]", [["青"], ["赤"]], counts + "\n" + job)], "二つ目の関数には red の設定を使います。"),
-        write: exercise("counter(label) を作り、一つの設定を付けた関数は履歴を共有し、別の設定は独立させましょう。呼び出すとラベルを一つ記録し、関数の結果を返します。", "", counts, [obs("二つの設定と三つの関数", "[a.history, b.history, c.history, result]", [["青", "青"], ["青", "青"], ["赤"], 5], twoJobs)], "history を外側の設定関数の中に置きます。返す wrapper には同じ history を持たせます。", { after: "blue = counter('青')\nred = counter('赤')\na = blue(pages)\nb = blue(title)\nc = red(pages)\nresult = a(5)\nb('月')\nc(2)" }),
+        write: exercise("counter(label) を作り、一つの設定を付けた関数は履歴を共有し、別の設定は独立させましょう。呼び出すとラベルを一つ記録し、関数の結果を返します。", "", counts, [obs("二つの設定と三つの関数", "[a.history, b.history, c.history, result]", [["青", "青"], ["青", "青"], ["赤"], 5], twoJobs)], "同じ設定でも履歴が分かれるなら、decorate を呼ぶたびにリストを作っていないか確認します。青と赤が混ざるなら、counter の外でリストを作っていないか見ます。", { after: "blue = counter('青')\nred = counter('赤')\na = blue(pages)\nb = blue(title)\nc = red(pages)\nresult = a(5)\nb('月')\nc(2)" }),
       },
       {
         title: "失敗を履歴に残し、次の呼び出しを試す", text: "青の設定で負のページ数を渡すと「青失敗」が履歴に残ります。except の中に raise とだけ書くと、その ValueError を呼び出し元でも受け取れます。そこで例外を処理したあと、次の呼び出しが成功すると「青成功」が追加されます。",
         code: record + "\n" + twoJobs + "\n" + arrange + "\n" + retry + "\nprint(next_value)\nprint(a.history)\nprint(c.history)", output: "5\n['青失敗', '青成功']\n[]",
         quiz: ["青で一度失敗し、同じ青で成功した後の履歴は？", ["失敗だけ", "成功だけ", "青失敗・青成功の順", "赤に両方残る"], 2, "失敗も記録し、例外を外で扱った後は次の呼び出しでまた使えます。"],
         guide: exercise("元の例外を消してしまう recorder を直します。失敗を記録し、呼出元が受け取った後に、同じ関数で成功できるようにします。", record.replace("                raise\n", "                return 0\n"), record, [obs("失敗後に同じ関数で復帰", "[problem, next_value, a.history]", [true, 5, ["青失敗", "青成功"]], twoJobs)], "except で失敗を記録した後、raise で同じ ValueError を外へ渡します。", { after: arrange + "\n" + retry }),
-        write: exercise("recorder(label) を定義し、「海」と「森」の履歴を別々に残しましょう。同じ設定を適用した関数は履歴を共有します。元の関数の名前・説明・引数・返り値を保ち、ValueError が起きたら失敗を記録して、同じ例外を呼び出し元に伝えてください。", "", record, [obs("元の名前と説明", "[a.__name__, a.__doc__, b.__name__]", ["pages", "読んだページ", "title"], twoJobs), obs("失敗・復帰・設定の独立", "[problem, next_value, b('舟'), c(4), a.history, c.history]", [true, 5, "本:舟", 4, ["海失敗", "海成功", "海成功"], ["森成功"]], twoJobs)], "wraps、設定ごとの history、ValueError の再送出を一つずつ確かめます。", { after: arrange.replaceAll("'青'", "'海'").replaceAll("'赤'", "'森'") + "\n" + retry }),
+        write: exercise("recorder(label) を作り、呼ぶたびに「海成功」「海失敗」のようにラベルと結果を history に追加しましょう。履歴は同じ設定の関数で共有し、「森」とは分けます。元の名前・説明・引数・返り値を保ち、ValueError は記録後にそのまま伝えます。", "", record, [obs("元の名前と説明", "[a.__name__, a.__doc__, b.__name__]", ["pages", "読んだページ", "title"], twoJobs), obs("失敗・復帰・設定の独立", "[problem, next_value, b('舟'), c(4), a.history, c.history]", [true, 5, "本:舟", 4, ["海失敗", "海成功", "海成功"], ["森成功"]], twoJobs)], "まず前の counter と同じ位置に history を作り、@wraps(fn) で名前と説明を保ちます。次に try の中で結果を変数に入れ、成功を記録してから返します。失敗時は except の中で記録し、raise で例外を伝えます。", { after: arrange.replaceAll("'青'", "'海'").replaceAll("'赤'", "'森'") + "\n" + retry }),
       },
     ],
   });

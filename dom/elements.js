@@ -26,7 +26,9 @@ list.onclick = event => {
   steps: [
     {
       title: "目印のIDで見出しを探して文字を変える",
-      explain: "HTMLはページの原稿、DOMはブラウザが原稿を読み取って組み立てた、書き換えられる見取り図です。JavaScriptの document.querySelector(\"#heading\") は、その中から id が heading の要素を探します。見つかったときだけ textContent を変えるので、原稿を保存し直さなくても表示が変わります。見つからなければ null が返り、書き換えません。",
+      explain: "ブラウザがHTMLを読んで組み立てた、操作できるページの構造をDOMといいます。下のHTMLで「作品クイズ」を囲む h2 には id=\"heading\" が付いています。JavaScriptでは、ページを表す document から querySelector(\"#heading\") でその要素を探し、title という名前で使います。",
+      introHtml: true,
+      trace: "見出しが見つかると if (title) の次の処理が動き、textContent に入れた「雨の問題」が表示されます。見つからないと title は null になり、書き換えを飛ばします。",
       html: quizLists,
       example: `const title = document.querySelector("#heading");
 if (title) title.textContent = "雨の問題";`,
@@ -42,7 +44,8 @@ if (title) title.textContent = "雨の問題";`,
     {
       title: "CSSクラスを付け外しして行を強調する",
       html: '<ul id="quiz"><li id="rain">雨音</li><li id="dawn" class="chosen">夜明け</li></ul>',
-      explain: "黄色と太字にするルールは、CSSの .chosen に書いてあります。JavaScriptの classList.add は要素に chosen という印を付け、remove は外します。JavaScriptで色を指定し直すのではなく、どの行にCSSのルールを効かせるかを切り替えます。",
+      explain: "夜明けの行には最初から class=\"chosen\" があり、CSSの .chosen が効いています。見本は dawn から chosen を外し、同じ dawn に付け直すので見た目は変わりません。classList.add にはクラス名だけを渡します。先頭の点はCSSで使う記号です。",
+      introHtml: true,
       example: `const rain = document.querySelector("#rain");
 const dawn = document.querySelector("#dawn");
 dawn.classList.remove("chosen");
@@ -58,7 +61,7 @@ dawn.classList.add("chosen");`,
     {
       title: "新しい要素を作って一覧の末尾に追加する",
       html: quizLists,
-      explain: "createElement で新しい要素を作れます。見本では「星図」という li を作りますが、まだ一覧には出ていません。list.append(row) を実行すると、その li が一覧の末尾に表示されます。",
+      explain: "document.createElement(\"li\") は新しい行を作ります。文字を入れても、まだ表示する一覧が決まっていません。最後の行は // から始まるコメントなので実行されません。「一覧につないだ結果と比べる」を押して、星図がどこに加わるか見ましょう。",
       example: `const list = document.querySelector("#quiz");
 const row = document.createElement("li");
 row.textContent = "星図";
@@ -77,7 +80,7 @@ document.querySelector("#quiz").append(row);` },
     {
       title: "一つの一覧に絞って、全行をまとめて変える",
       html: quizLists,
-      explain: "querySelectorAllは合う要素をまとめて返します。documentから探すとページ全体が対象です。一覧を先に探し、その一覧からliを探せば、別の一覧に影響しません。forEachは見つかった各行で同じ処理をします。",
+      explain: "querySelector は最初の一つを、querySelectorAll は一致するすべての要素を返します。見本の list は参考作品の一覧なので、forEach が row として受け取るのは「砂浜」の行だけです。document.querySelectorAll(\"#quiz li\") と書くと、空白が「#quiz の中の」を意味します。",
       example: `const list = document.querySelector("#books");
 list.querySelectorAll("li").forEach(row => {
   row.classList.add("chosen");
@@ -94,7 +97,12 @@ list.querySelectorAll("li").forEach(row => {
     {
       title: "練習：新しい行を一覧に追加して、その行だけ強調する",
       html: quizLists,
-      explain: "文字、クラス、一覧への接続を組み合わせます。見本は参考作品の末尾に「水輪」を追加します。作成したrowは追加後も同じ行を指すので、その行だけを選べます。",
+      explain: "「水輪」を追加する見本を追いましょう。作った行は一覧へ追加した後も row で操作できます。課題では行を作る手順をそのまま使い、表示する名前と追加先を変えます。",
+      checkpoints: [
+        "li を作り、表示する文字を textContent に入れる。",
+        "「雨音」「夜明け」がある一覧の末尾にその行を追加する。",
+        "追加した行にだけ chosen を付ける。",
+      ],
       example: `const row = document.createElement("li");
 row.textContent = "水輪";
 document.querySelector("#books").append(row);

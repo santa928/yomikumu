@@ -17,6 +17,10 @@ async function verifyCounters(browser, base) {
       ["js-reset-counter", "二回目が同じ点", counter, ["let score = start;","score += step;"]],
       ["js-two-counters", "最初の blue() が3を返す", counter + "\nconst red=makeCounter(initialScore,2);\nconst blue=makeCounter(0,3);", ["0","3"]],
     ]);
+    await phone.goto(base + "#js-return-action/1");
+    assert.ok(await phone.locator("main details[open] pre").filter({ hasText: "return hello;" }).isVisible());
+    await phone.getByRole("link", { name: "配列の基礎へ進む" }).tap();
+    await phone.waitForURL(base + "#js-title-list/1");
     await phone.goto(base + "#js-counter/1");
     await phone.getByRole("link", { name: "初期化を直す練習" }).tap();
     for (let i=0; i<2; i++) await phone.getByRole("button", { name: "visit() を呼ぶ" }).tap();

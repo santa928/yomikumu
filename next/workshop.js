@@ -81,13 +81,15 @@ async function downloadKit() {
 function pcSetup(lesson, message) {
   const instructions = el("ol");
   const steps = [
-    ["ZIPをPCに保存して展開します。compose.yaml と同じ場所でターミナルを開きます。"],
+    ["まず上の記述欄を編集し、「今のコードをZIPで保存」を押します。ZIPを新しいフォルダーに展開して、compose.yaml がある場所でターミナル（WindowsならPowerShellなど）を開きます。"],
     ...(lesson.pcCreate ? [["展開先に " + lesson.file + " がなければ、[id] フォルダーとその中の page.jsx を作り、記述欄のコードをコピーします。"]] : []),
-    ["Dockerが起動しているPCで次を実行します。初回は依存の取得に通信を使います。", "docker compose up --build -d web"],
-    [lesson.pcPath
-      ? "ブラウザで http://localhost:3090" + lesson.pcPath + " を開きます。ソースの変更は自動で反映されます。"
-      : "ブラウザで http://localhost:3090 を開き、図書室の一覧か「実習の入口」から、この章の見本を開きます。ソースの変更は自動で反映されます。"],
-    ["手元のサーバーの実際の応答を採点するには次を実行します。", "docker compose run --build --rm check " + lesson.id],
+    ["Docker Compose が使える環境（Docker Desktop など）を起動します。次の一行をターミナルに貼り、Enterで実行します。初回は必要なファイルの取得に通信を使います。", "docker compose up --build -d web"],
+    ["ブラウザで http://localhost:3090" + lesson.pcPath + " を開きます。" + (lesson.labLink
+      ? "「新しい実験を始める」を一度押し、課題の条件に合わせて「原稿を設定」を押します。画面下のリンク" + lesson.labLink + "を別のタブで開きます。版や状態を変えるときも、同じ実験名で「原稿を設定」を押してください。"
+      : "")],
+    ["直すときは展開先の " + lesson.file + " を編集して保存し、ブラウザで確認します。このページの記述欄とPCのファイルは自動で同期されないため、直した内容を記述欄にも貼り直してください。"],
+    ["サーバーを動かしたまま、同じターミナルで採点します。", "docker compose run --build --rm check " + lesson.id],
+    ["下の「手元の採点結果を読み込む」から、展開先にできた reports/" + lesson.id + ".json を選びます。コードを直したら再び採点し、新しい結果を読み込みます。"],
     ["終えたらサーバーを停止します。", "docker compose stop web"],
   ];
   for (const [body, code] of steps) {

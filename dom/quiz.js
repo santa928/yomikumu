@@ -59,6 +59,8 @@ q("again").onclick = () => {
 };
 draw();`;
 const seaQuiz = quizData+"\n"+quizRefs+"\n"+quizBody;
+const earlyFinish = seaQuiz.replace('index < items.length','index < items.length - 1');
+const missedReset = seaQuiz.replace('  score = 0;\n  draw();','  // 前回の得点が残る\n  draw();');
 const paintQuiz = colorData+"\n"+quizRefs+"\n"+quizBody.replace('score += 1;', 'score += 2;');
 const firstQuestion = quizData+"\n"+quizRefs+`
 const item = items[0];
@@ -98,7 +100,7 @@ const quizDomUnit = {
   steps:[
     {
       title:"問題データの配列から、一問目と選択肢を表示する",html:quizHtml,
-      explain:"一問の文章・選択肢・正解の選択肢の番号を一組のデータにします。items[0]が一問目、item.choices[0]が左の答えです。見本は二問目を読みます。",
+      explain: "一問の文章と左右の選択肢、正解の番号を一組にします。items[0] が一問目、items[1] が二問目です。見本は二問目を選んでいます。q(\"left\") は document.getElementById(\"left\") を呼ぶための短い書き方です。id をそのまま渡すので # は付きません。",
       example:firstQuestion.replace("items[0]","items[1]"),
       question:"最初の問題と左右の選択肢を同じ一件から表示するには、何を先に決めますか。",options:["最終得点","押した回数","items[0]","結果画面の色"],correct:2,feedback:"今表示する一件を決め、そのtextとchoicesを同じ一件から取り出します。",
       task:"items から選ぶ位置を変え、一問目「夜の海を照らすのは？」と、左右の選択肢「灯台」「小舟」を表示してください。",
@@ -107,7 +109,8 @@ const quizDomUnit = {
     },
     {
       title:"回答したら「次へ」を押せるようにする",html:quizHtml,
-      explain:"「次へ」を最初は使えなくし、左右どちらかを押した後に使えるようにします。次に進んだら新しい問題の回答を待ちます。",
+      explain: "index は今の問題の番号です。draw() はその問題を表示し、「次へ」を押せない状態に戻します。buttons.forEach の b はボタン、i は左なら0、右なら1です。見本で左右どちらかを選び、「次へ」を押してみましょう。index はいくつ増えましたか。",
+      showPieceLines:true,
       example:nextQuestion.replace('index += 1;', 'index += 0;'),
       question:"まだ回答していない時に使えるのはどれですか。",options:["再挑戦","次へだけ","結果だけ","左右の回答"],correct:3,feedback:"左右から選んでから次へ進むと、未回答で問題を飛ばさずに済みます。",
       task:"「次へ」を押すと二問目を表示するように直してください。二問目の答えを選ぶまでは、再び「次へ」を押せないようにします。",
@@ -116,7 +119,8 @@ const quizDomUnit = {
     },
     {
       title:"同じ問題では正解しても一度だけ加点する",html:quizHtml,
-      explain:"answeredはこの問題に回答したかを覚えます。二度目のクリックは先頭のreturnで止めます。choiceが正解の選択肢の番号と等しい時だけ加点します。",
+      explain: "見本で「灯台」を二度押すと2点になってしまいます。最初の回答を受けたら answered に記録し、二度目からは if (answered) return; で処理を終えます。choice は左が0、右が1。correct と同じ番号のときだけ加点します。",
+      showPieceLines:true,
       example:scoreOnce.replace("answered = true;", "answered = false;"),
       question:"「灯台」を素早く二回押しても1点にするには何を覚えますか。",options:["選択肢の文字数","この問題に回答したか","次の問題名","ボタンの幅"],correct:1,feedback:"一回目を受けた時に回答済みにして、次の押下で同じ得点が入るのを防ぎます。",
       task:"最初の回答で answered を更新し、正答を二度押しても1点だけ加わるようにしてください。",
@@ -125,8 +129,10 @@ const quizDomUnit = {
     },
     {
       title:"最後の問題の後に結果を表示する",html:quizHtml,
-      explain:"indexが配列の長さに達したら次の問題はありません。最後の「次へ」で結果へ切り替えます。下の見本は一問早く切り替わるので、問題順を確かめてください。",
-      example:seaQuiz.replace('index < items.length','index < items.length - 1'),
+      explain: "二問の番号は 0 と 1 です。「次へ」で index を増やしたあと、1 なら二問目を描き、2 なら結果を表示します。見本は一問目のあとで 1 < 1 を調べるため、すぐ結果に進んでしまいます。",
+      showPieceLines:true,
+      excerpt:earlyFinish.slice(earlyFinish.indexOf('q("next").onclick'), earlyFinish.indexOf('q("again").onclick')).trim(),
+      example:earlyFinish,
       question:"二問だけのクイズで、結果に切り替える時はいつですか。",options:["最初の回答前","一問目を出す前","二問を答えて次へ進んだ時","一問目の直後"],correct:2,feedback:"二問目の回答までは問題画面を保ち、次へで結果にします。",
       task:"indexと問題数の比較を直し、一問目・二問目・結果の順にしてください。",
       build:[seaQuiz.replace('index < items.length','index < 《1》').replace('q("question").textContent = "結果"','q("question").textContent = 《2》'),["items.length","items.length - 1"],['"結果"','"開始前"']],
@@ -134,8 +140,10 @@ const quizDomUnit = {
     },
     {
       title:"再挑戦で一問目と0点に戻す",html:quizHtml,
-      explain:"次の挑戦には、問題番号、得点、回答済みかどうかを引き継ぎません。番号と得点を戻してdrawを呼ぶと、操作できる最初の問題が描かれます。",
-      example:seaQuiz.replace('  score = 0;\n  draw();','  // 前回の得点が残る\n  draw();'),
+      explain: "「灯台」、次の問題で「桟橋」と答えて1点で終え、再挑戦してください。見本では問題番号だけが戻り、得点が残ります。再挑戦の処理で score も初期値に戻してから、draw() で一問目を描き直します。",
+      showPieceLines:true,
+      excerpt:missedReset.slice(missedReset.indexOf('q("again").onclick')),
+      example:missedReset,
       question:"前回1点の後、再挑戦の最初に表示するものはどれですか。",options:["結果と1点","一問目と0点","二問目と0点","一問目と1点"],correct:1,feedback:"新しい挑戦は一問目から0点で始め、再び回答を受け付けます。",
       task:"再挑戦時に前回の得点を消す一行を足し、二回目も最初から採点してください。",
       build:[seaQuiz.replace('  score = 0;\n  draw();','  score = 《1》;\n  《2》;'),["0","score"],["draw()","q(\"again\").focus()"]],
@@ -143,8 +151,14 @@ const quizDomUnit = {
     },
     {
       title:"総合練習：二問のクイズを採点し、結果を表示する",html:quizHtml,
-      explain:"見本は、配列から海のクイズの一問目を表示します。練習では絵の具の問題を二問用意し、回答すると採点し、最後に結果を表示するクイズを作ります。",
-      example:firstQuestion,
+      explain: "見本は海のクイズです。「灯台」「帆船」と答え、得点の変化と再挑戦の動きを確かめましょう。課題では同じ仕組みで絵の具のクイズを作ります。問題データと、一問で加える点数が変わります。",
+      example:seaQuiz, excerpt:quizData, showPieceLines:true,
+      checkpoints:[
+        "問題を二つ用意する。正解の番号は一問目が右の1、二問目が左の0。",
+        "一問目と0点を表示して「次へ」を無効にする。ここまでで一度実行し、表示を確かめる。",
+        "回答は最初の一回だけ受け付け、正解なら2点を加える。「次へ」で回答待ちに戻し、二問目の後は結果を出す。",
+        "再挑戦で0点に戻るか試す。右・右なら2点、右・左なら4点。",
+      ],
       question:"新しいルールは正答2点です。正答を連打し、二問目に誤答した最終得点はどれですか。",options:["0点","1点","2点","4点"],correct:2,feedback:"二度押しても一問の正答は2点。誤答には加点しません。",
       task:"一問目は「赤と黄を混ぜると？」（左「紫」・右「橙」、正答は橙）、二問目は「青と黄を混ぜると？」（左「緑」・右「橙」、正答は緑）です。正答は2点、誤答は0点で、一問の回答は一度だけ受けます。回答後の「次へ」で問題か「結果」に進み、再挑戦で一問目・0点へ戻します。点数は「2点」の形式で表示します。",
       starter:"",build:[paintQuiz.replace('if (answered) return;','if (《1》) return;').replace('score += 2;', 'score += 《2》;').replace('  score = 0;\n  draw();','  score = 《3》;\n  draw();'),["answered","!answered"],["2","1"],["0","score"]],

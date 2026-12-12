@@ -42,14 +42,15 @@ const statusBookColors = { card: "text-emerald-700", other: "text-rose-700" };
 
 readingUnits.push({
   id: "status-colors", chapter: 1, title: "指定した色が表示されない原因を調べ、状態別のCSSを生成する",
-  why: "Tailwind CLIは、指定したファイルの文字列からクラス名を探します。見本の最初のコードは、JavaScriptが実行されたあとに text-emerald-700 を作ります。画面の要素にはその名前が入りますが、生成時のファイルに完成した名前がないため、CSSの色は出ません。例では、本を借りられるときと、すでに誰かが借りているときで文字色を変えます。それぞれの色に対応する、途中で組み立てないクラス名を書いてみます。",
+  why: "利用可（available）は緑、貸出中（borrowed）は赤にしたいのに、同じ色に見えます。今回はJavaScriptの中に、二つのクラス名が最後まで書かれているかに注目してください。",
+  guide: "先に Tailwind CLI がファイルを読んでCSSを作ります。最初のコードの <code>text-${tone}-700</code> に色名が入るのは、そのあとブラウザがページを開いたときです。見本を変えて、CLI が最初から読める形を確かめましょう。",
   base: { shelf: "flex flex-col gap-4 sm:flex-row", action: statusButtonClasses },
   example: {
     part: "card", before: statusBookColors.card, after: statusBookColors.card, base: statusBookColors,
     source: [dynamicStatusClass, mappedStatusClass],
   },
-  result: "クラス名は変更前と同じです。完成した名前からCSSが生成され、利用可と貸出中の文字色が分かれました。",
-  prompt: "利用可には text-emerald-700、貸出中には text-rose-700 を対応させます。PCでは続けて、ZIP内の status.js を修正してTailwind CLIでCSSを生成します。",
+  result: "状態ごとにクラス名を省略せずに書いたので、CLI が二色分のCSSを作れました。ブラウザは本の状態に合う名前を選びます。",
+  prompt: "利用可（available）には text-emerald-700、貸出中（borrowed）には text-rose-700 を指定します。まず二つのクラス名だけを練習します。PCでのJavaScriptの修正はそのあとです。",
   fields: [
     { part: "card", label: "利用可", solution: statusBookColors.card, options: ["text-rose-700", statusBookColors.card, "bg-emerald-700"] },
     { part: "other", label: "貸出中", solution: statusBookColors.other, options: [statusBookColors.other, "text-emerald-700", "bg-rose-700"] },

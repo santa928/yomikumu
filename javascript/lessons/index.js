@@ -7,7 +7,7 @@ const javascriptLessons = [
     slides: [
       { title: "「開館中」を「本日は閉館」に変える", body: "HTMLで「開館中」という見出しを作り、CSSで紺色にしています。「見本を実行」を押すと、JavaScriptが開いているページの文字を「本日は閉館」に変えます。HTMLファイルを書き直すのではなく、いま見ている画面を変える操作です。",
         code: 'showTitle("本日は閉館");', sign: true, markup: true, pauseExample: true },
-      { title: "表示したい文字を引用符で囲む", body: "showTitle は、見出しの文字を変えるためにこの教材が用意した関数（名前を付けた処理）です。丸かっこの中に、表示したい文字を引用符で囲んで書きます。「見本を実行」を押すと、見出しが「準備中」に変わります。",
+      { title: "表示したい文字を引用符で囲む", body: "showTitle は、この教材が用意した関数（名前で呼び出せる処理）です。丸かっこの中に、半角の引用符で囲んだ文字を書きます。行末の ; は文の区切りです。「見本を実行」を押して「準備中」に変わるか確かめましょう。",
         code: 'showTitle("準備中");', sign: true },
     ],
     quiz: { prompt: 'showTitle("明日また開館"); を実行したとき、見出しに出る文字は？', options: ["showTitle", "明日また開館", "紺色", "二つの引用符"], correct: 1,
@@ -41,7 +41,7 @@ const javascriptLessons = [
     id: "js-constant", topic: "値に名前を付ける", title: "const で値に名前を付け、繰り返し使う",
     goal: "開始点を変数に保存し、その変数を使って同じ数を二度表示する。",
     slides: [
-      { title: "同じ点数を二度使う", body: "const ticket = 2; と書くと、数の 2 に ticket という名前が付きます。= の右が値、左がその名前です。次の行で ticket を使うと 2 が出ます。const で付けた名前には、後から別の値を入れ直せません。",
+      { title: "同じ点数を二度使う", body: "値を覚えておくための名前を変数と呼びます。const ticket = 2; では、右の 2 を左の変数 ticket に入れます。ticket を引用符で囲まずに読むと、二行とも 2 が出ます。const で作った変数には別の値を入れ直せません。",
         code: "const ticket = 2;\nconsole.log(ticket);\nconsole.log(ticket);" },
       { title: "開始点を変えて試す", body: "この教材の「開始点」は、クイズを始める前の点数です。選んだ値をコードから initialScore という名前で読めます。「開始点」で数を選び直して実行すると、ticket を使う二つの行が一緒に変わります。",
         code: "const ticket = initialScore;\nconsole.log(ticket);\nconsole.log(ticket);", variableStart: true },
@@ -62,7 +62,7 @@ const javascriptLessons = [
     slides: [
       { title: "同じ + でも何が変わる？", body: "数の 2 + 1 は足し算なので 3 です。引用符のある \"2\" + 1 では、1 も文字に変わり、左から順につながって \"21\" になります。見本を実行して、同じ + でも値の種類で結果が変わることを確かめましょう。",
         code: 'console.log(2 + 1);\nconsole.log("2" + 1);' },
-      { title: "選んだ開始点に2を足す", body: "正解一つにつき2点なら、開始点に 2 を足します。開始点が変わっても同じ式が使えます。この一行は計算した結果を表示します。", code: "console.log(initialScore + 2);", variableStart: true },
+      { title: "足した後、開始点はどうなる？", body: "数や変数を組み合わせて値を求める書き方を式と呼びます。開始点が2なら、最初の行の式は 2 + 2 で4です。次に initialScore を読むと、元の2が出ます。計算結果を表示しても、変数の値はそのままです。", code: "console.log(initialScore + 2);\nconsole.log(initialScore);", variableStart: true },
     ],
     quiz: { prompt: 'console.log("2" + 1); に出るのは？', options: ["数の3", "文字の21", "数の21", "文字の3"], correct: 1,
       reasons: ["最初が文字なので足し算にはなりません。", "文字の「2」と「1」が順につながります。", "つないだ結果の種類は文字です。", "3になるのは数どうしを足したときです。"] },
@@ -77,7 +77,7 @@ const javascriptLessons = [
     id: "js-score", topic: "値の更新", title: "let で得点を更新し、変更前後を比べる",
     goal: "最初の数を記録し、正解の後で同じ得点を更新する。",
     slides: [
-      { title: "同じ名前の中身を入れ替える", body: "正解するたびに変わる得点には let で名前を付けます。score = score + 1 は、右側で今の点に1を足し、その結果を左の score に入れ直す一行です。上から実行し、更新する前と後を比べましょう。",
+      { title: "同じ名前の中身を入れ替える", body: "点数を入れ直すため、最初の一度だけ let で変数 score を作ります。3行目の = は、右の値を左に入れる「代入」の印です。まず右の score + 1 で 2 + 1 を計算し、その結果の3を左の score に入れます。",
         code: "let score = 2;\nconsole.log(score);\nscore = score + 1;\nconsole.log(score);" },
       { title: "別の開始点でも同じ手順で", body: "let score = initialScore; と書くと、選んだ開始点から計算できます。開始点を変えて実行し、コンソールの二行目が一行目より1大きくなることを確かめましょう。",
         code: "let score = initialScore;\nconsole.log(score);\nscore = score + 1;\nconsole.log(score);", variableStart: true },

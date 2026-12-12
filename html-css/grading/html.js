@@ -26,7 +26,7 @@ const htmlExerciseGraders = {
   "first-edit"(docs) {
     const [doc] = docs;
     if (doc.querySelector("h1")?.textContent.trim() !== "雨の港")
-      return "HTML欄の <h1> と </h1> の間に「雨の港」を入れてみましょう。";
+      return "<h1> と </h1> の間に「雨の港」を入れてみましょう。";
     return "";
   },
 
@@ -71,7 +71,7 @@ const htmlExerciseGraders = {
       (a) => a.textContent.trim() === "作者ノートへ",
     );
     if (!link) return "「作者ノートへ」をリンクにするタグで囲みましょう。";
-    const target = doc.getElementById(link.hash.slice(1));
+    const target = fragmentTarget(link);
     if (target?.textContent.trim() !== "作者ノート")
       return "リンクの文字はできました。href を行き先の id に結び付けましょう。";
     return "";

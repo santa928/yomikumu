@@ -15,7 +15,7 @@ const boxLessons = [
     slides: [
       {
         title: "二つの枠の間だけを広げる",
-        body: "「札の外を広げる」を押して、二つの枠を見比べてください。margin-right は枠の右の外側にあける余白です。最初の札の中の文字は動かず、次の札が右へ離れます。",
+        body: "札を横に並べる display: flex は準備してあります。「札の外を広げる」を押すと、margin-right で枠の右外側に余白ができます。最初の札の文字は動かず、次の札が右へ離れます。",
         html: shelfLabels, css: labelStyles,
         tryCss: { label: "札の外を広げる", css: labelStyles + "\n.tag { margin-right: 12px; }" },
       },
@@ -78,7 +78,7 @@ const boxLessons = [
       },
       {
         title: "一行の幅いっぱいをリンクにする",
-        body: "このリンクに display: block を指定すると、押せる範囲が親要素の幅いっぱいに広がります。今度は同じ枠の右端を押してみましょう。文字から離れた場所でも受付時間に移れます。",
+        body: ".desk a の空白は「.desk の内側にある a を選ぶ」という意味です。ここに display: block を指定すると、押せる範囲が枠の幅いっぱいに広がります。もう一度、同じ枠の右端を押してみましょう。",
         html: hoursMarkup, css: deskStyles + "\n.desk a { display: block; }", previewHeight: 78,
       },
     ],

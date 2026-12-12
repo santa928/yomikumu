@@ -12,7 +12,6 @@ const pathCourses = {
     question: "見出しに <h2>開館中</h2> と書きました。画面で読める文字は？",
     choices: ["h2", "開館中"], correct: 1,
     feedback: ["<h2> と </h2> は見出しの始まりと終わりです。その間に書かれた文字を読んでみましょう。", "そうです。その文字をJavaScriptで切り替えます。"],
-    review: ["見出しを試す", "#first-edit/1"],
   },
   python: {
     page: "python/index.html", catalog: "python/index.html#54/demo/toc", start: "python/index.html#54/1/slide",
@@ -25,51 +24,44 @@ const pathCourses = {
     question: 'Tailwindで生成したCSSも、自分で用意したCSSもありません。HTMLに class="p-4" と書くだけで余白は増える？',
     choices: ["増えない", "増える"], correct: 0,
     feedback: ["そうです。p-4 に対応するCSSのルールがあって初めて、内側の余白が変わります。", "HTMLのクラス名には、それだけで余白を付ける力はありません。対応するCSSを読み込む必要があります。"],
-    review: ["CSSの余白を試す", "#padding/1"],
   },
   typescript: {
     page: "typescript/index.html", catalog: "typescript/index.html", start: "typescript/index.html#infer/slide",
-    question: "1点に2点を足したいとき、最初に用意する値はどちら？",
-    choices: ["数の1", "文字の「1」"], correct: 0,
-    feedback: ["そうです。型を決めておくと文字との取り違えを実行前に発見できます。", "文字は題名に使えます。得点は数として足します。"],
-    review: ["JavaScriptで数と文字を比べる", "#js-console/1"],
+    question: 'JavaScriptで "1" + 2 を計算すると、結果はどちら？',
+    choices: ["数の 3", "文字の 12"], correct: 1,
+    feedback: ['数の 1 + 2 なら 3 です。引用符で囲んだ "1" は文字なので、後ろに 2 がつながります。', 'そうです。文字の "1" に 2 がつながり、"12" になります。最初の課題では、得点に文字を入れるとTypeScriptがどの行を指摘するか見てみましょう。'],
   },
   "python-oop": {
     page: "python/index.html", catalog: "python/index.html#63/demo/toc", start: "python/index.html#63/1/slide",
-    question: "別々の二冊を読むとき、本ごとに覚えておきたいのはどちら？",
-    choices: ["読んだページ数", "ページ数を表示する手順"], correct: 0,
-    feedback: ["そうです。一冊ごとに別の値を持たせる方法を試します。", "表示の手順は共通です。今どこまで読んだかは本ごとに違います。"],
-    review: ["Pythonで関数を作る", "python/index.html#57/1/slide"],
+    question: "def show(pages): で作った関数を show(8) と呼ぶと、関数の中で pages の値は？",
+    choices: ["数の 8", "文字の pages"], correct: 0,
+    feedback: ["そうです。pages が 8 を受け取ります。この先は受け取った数を本ごとに記録します。", "pages は受け取る値に付けた名前です。今回は丸かっこの中の 8 が入ります。"],
     afterIntro: ["クラスを学習済みなら OOP の続きへ", "python/index.html#63/4/slide"],
   },
   "python-practice": {
     page: "python/index.html", catalog: "python/index.html#59/demo/toc", start: "python/index.html#63/1/slide/practice",
-    question: "読書記録が2件あります。「30分」を「0.5時間」に、「60分」を「1時間」に書き換えました。書き換えた後、記録は何件ありますか。",
-    choices: ["1件", "2件"], correct: 1,
-    feedback: ["集計して一つにするのは別の操作です。今回は一件ずつ単位を変えます。", "二つとも残ります。共通のクラス入門のあとで、こうした変換をまとめて行う練習に進みます。"],
-    review: ["Pythonのリストを読み直す", "python/index.html#56/1/slide"],
+    question: "読書時間のリストが minutes = [30, 60] のとき、minutes[0] で読めるのは？",
+    choices: ["30", "60"], correct: 0,
+    feedback: ["そうです。0 は最初の記録の位置です。この先は複数の記録から必要なものを選び、時間を合計します。", "リストの位置は 0 から数えます。最初の minutes[0] が 30、次の minutes[1] が 60 です。"],
     afterIntro: ["クラスを学習済みなら実践へ", "python/index.html#59/1/slide"],
   },
   react: {
     page: "react/index.html", catalog: "react/index.html", start: "react/index.html#components/1",
-    question: "二つの作品に同じ形のカードを使うとき、作品ごとに渡すものは？",
-    choices: ["表示する作品名と紹介文", "ページの枠線を引く手順のコピー"], correct: 0,
-    feedback: ["そうです。一つの部品に違う原稿を渡して確かめましょう。", "同じ構造は部品にまとめられます。それぞれの原稿を分けて渡しましょう。"],
-    review: ["関数に値を渡す練習", "#javascript"],
+    question: 'function show(title) { … } を show("月面") と呼ぶと、関数の中で title の値は？',
+    choices: ["月面", "title"], correct: 0,
+    feedback: ["そうです。呼び出すときに作品名を渡せます。Reactでは画面の部品にも作品名を渡してみます。", "title は受け取る値の名前です。呼ぶときに渡した「月面」が入ります。"],
   },
   next: {
     page: "next/index.html", catalog: "next/index.html", start: "next/index.html#request/slide/1",
-    question: "二冊の本のうち特定の一冊を友達に案内するとき、どちらを送ると直接開ける？",
-    choices: ["その本のURL", "カードの背景色"], correct: 0,
-    feedback: ["そうです。そのURLを開くと、本の一覧を経由せずに詳細を読めます。", "背景色は見た目の指定です。本の詳細を開くには、そのページのURLを使います。"],
-    review: ["Reactの作品カードを試す", "react/index.html#components"],
+    question: 'Reactで <WorkCard title="月面" /> と書きました。部品が受け取った props から「月面」を読むには？',
+    choices: ["props.name", "props.title"], correct: 1,
+    feedback: ["name という名前の値は渡していません。title と書いて渡した値は、受け取った props の title に入ります。", "そうです。渡した名前と同じ title を使います。Next.jsでもページを作るときに部品に値を渡します。"],
   },
   dom: {
     page: "dom/index.html", catalog: "dom/index.html", start: "dom/index.html#elements/1",
-    question: "「作品クイズ」と「参考作品」の一覧には、どちらにも項目（li）があります。クイズの項目だけを探したいとき、探す範囲はどちら？",
-    choices: ["ページ全体", "作品クイズの一覧"], correct: 1,
-    feedback: ["ページ全体には参考作品の行もあります。", "そうです。「作品クイズ」の中だけで探せば、「参考作品」の項目は選ばれません。"],
-    review: ["問題の一覧を試す", "#js-file-audit/1"],
+    question: '問題名を const titles = ["月", "森"]; とまとめました。最初の「月」を読むには？',
+    choices: ["titles[1]", "titles[0]"], correct: 1,
+    feedback: ["配列は 0 から数えます。titles[1] は二つ目の「森」です。", "そうです。先頭の位置は 0 です。このコースでは配列から取り出した問題を画面に表示します。"],
   },
 };
 
@@ -115,7 +107,8 @@ function readiness(course, entry) {
     message.textContent = answer ? entry.feedback[Number(answer.value)] : "答えを一つ選んでください。";
   });
   form.append(field, check, message);
-  if (entry.review) form.append(pathLink(entry.review[0], entry.review[1], "review"));
+  const review = CourseGuide.get(course).review;
+  if (review) form.append(pathLink(review.label, review.href, "review"));
   return details("始める前に一問試す", form);
 }
 
@@ -206,7 +199,7 @@ function learningPaths(part) {
   if (family) {
     const web = part === "web";
     heading("分野別ガイド　/　" + family.courses.length + "コース", family.name + "のコース一覧", web
-      ? "初めてWebページを作るなら、まずはHTML / CSSへ。残りの6コースはすべて順に受ける必要はありません。動きを付けたいならJavaScript、見た目を整えたいならCSSを学んだ後にTailwind CSSを選べます。"
+      ? "初めてならHTML / CSSから。見た目を整えたい人はそのあとにTailwind CSSへ。動きを付けたい人はJavaScriptを学び、目的に合わせて画面操作（DOM）、型の確認（TypeScript）、部品作り（React）を選べます。Next.jsはReactのあとがおすすめです。"
       : "初めてならPython基礎から。リストや関数が使える人は、ファイルの記録を集計する「実践」と、データと操作をひとまとめにする「OOP」から目的に合う方を選べます。");
     const jump = details("コース名から探す（" + family.courses.length + "）", courseDirectory(part));
     jump.className = "path-jump";

@@ -22,14 +22,22 @@ nextChapters.push({
 
 nextLessons.push({
   "id": "two-reads",
+  "pcPath": "/data-lab",
+  "labLink": "「二度取得」",
   "chapter": "refresh",
   "title": "同じURLを開き直し、古いデータと新しいデータを見分ける",
   "slides": [
     [
       "元データを変え、同じURLから届く値を比べる",
-      "/data-lab の「原稿を設定」で版と時刻を書き替えられます。「二度取得」を開いて、返された edition と publishedAt を見ましょう。設定を変えて同じ URL を開き直すと、値の変化が分かります。",
-      "const paper = await response.json();\nreturn Response.json({ edition: paper.edition, publishedAt: paper.publishedAt });",
-      "第1版 09:00 から第2版 09:15 に設定した後は、同じ URL の応答に 2 と 09:15 が含まれます。"
+      "/data-lab で「原稿を設定」を押し、画面下の「二度取得」を別のタブで開きます。edition は版、publishedAt は原稿の時刻です。元のタブで版と時刻を変えて設定し直し、同じ「二度取得」のタブを再読み込みします。",
+      "1回目  { \"edition\": 1, \"publishedAt\": \"09:00\" }\n2回目  { \"edition\": 2, \"publishedAt\": \"09:15\" }",
+      "これは完成後の応答の一部です。課題の最初のコードでは、時刻だけが変わり、版は 1 のままです。"
+    ],
+    [
+      "届いた JSON を読み、新しい応答を返す",
+      "教材の requestPaper は内部で fetch を使い、原稿を取り寄せます。no-store は毎回取り直す指定です。小文字の response.json() で届いたデータを読み、大文字の Response.json(...) でブラウザに送る応答を作ります。",
+      "const response = await requestPaper(request, { cache: \"no-store\" });\nconst paper = await response.json();\nreturn Response.json({ edition: paper.edition, publishedAt: paper.publishedAt });",
+      "原稿が第2版なら paper.edition は 2 です。時刻も同じ paper から取り出せます。"
     ]
   ],
   "quiz": [
@@ -69,14 +77,22 @@ nextLessons.push({
   "hint": "時刻が変わっても版が1なら、返す値が固定か確かめます。"
 }, {
   "id": "hold-fresh",
+  "pcPath": "/data-lab",
+  "labLink": "「保持」と「毎回取得」",
   "chapter": "refresh",
   "title": "取得した応答を保存するか、毎回取り直すかを選ぶ",
   "slides": [
     [
       "fetch の cache オプションを比べる",
-      "サーバー側の fetch は、cache: \"force-cache\" を渡すと取得した応答を保持し、\"no-store\" なら開くたびにサーバーから取得します。requestPaper はこの設定を使って、同じ URL に HTTP リクエストを送ります。",
+      "取得したデータを次の要求でも使えるように保存したものをキャッシュと呼びます。下の条件式は mode が keep なら ? の直後の設定を、それ以外なら最後の設定を選びます。force-cache は保存した応答を使い、no-store は毎回取り直します。",
       "const policy = mode === \"keep\" ? \"force-cache\" : \"no-store\";\nawait requestPaper(request, { cache: policy });",
       "更新後に keep で読むと保存済みの版、fresh で読むと更新後の版が返ります。"
+    ],
+    [
+      "比較中は同じ実験名を使う",
+      "「新しい実験を始める」を押すと、前の実験とは別の原稿とキャッシュを使えます。最初に第1版を設定して「保持」と「毎回取得」の両方を開きます。同じ実験で第2版を設定し、両方の応答をもう一度見ましょう。",
+      "             初回    更新後\n保持          1       1\n毎回取得      1       2",
+      "初回に「保持」を開き忘れたときは、第1版が保存されていません。新しい実験でやり直せます。"
     ]
   ],
   "quiz": [
@@ -116,6 +132,8 @@ nextLessons.push({
   "hint": "毎回取得が合ったら、keep の分岐に渡す cache を確認します。"
 }, {
   "id": "expire",
+  "pcPath": "/data-lab",
+  "labLink": "「期限」",
   "chapter": "refresh",
   "title": "保存したデータ（キャッシュ）を期限が過ぎたら取り直す",
   "slides": [
@@ -163,6 +181,8 @@ nextLessons.push({
   "hint": "ずっと旧版なら期限の指定を、すぐ新版になるなら毎回取得になっていないかを確認します。"
 }, {
   "id": "paper-wait",
+  "pcPath": "/data-lab",
+  "labLink": "「応答待ち」",
   "chapter": "refresh",
   "title": "応答を待つ間は「読込中」と表示する",
   "slides": [
@@ -171,6 +191,12 @@ nextLessons.push({
       "/data-lab で待ち時間を0.9秒に設定してください。本を読むときは await より前で「読込中」を出し、その間はボタンを押せないようにします。応答後は題名を出して再び押せるようにします。",
       "setBusy(true);\nsetNote(\"読込中\");\nconst response = await fetch(url);",
       "待つ間は読込中。応答後は本の題名です。"
+    ],
+    [
+      "読込中をどこで解除するか",
+      "busy が true の間は disabled={busy} でボタンが押せません。try の処理で通信が途切れた場合は catch に進みます。最後の finally は成功しても失敗しても通るので、ここでボタンを使える状態に戻します。",
+      "try {\n  const res = await fetch(url);\n  // 応答に合わせて表示を変える\n} catch {\n  setNote(\"一時的な失敗\");\n} finally {\n  setBusy(false);\n}",
+      "この課題では解除の処理は用意してあります。まず read の冒頭で、待ち始めに出す文字を探しましょう。"
     ]
   ],
   "quiz": [
@@ -210,12 +236,14 @@ nextLessons.push({
   "hint": "取得を待つ前に状態を変更します。"
 }, {
   "id": "paper-fail",
+  "pcPath": "/data-lab",
+  "labLink": "「一時失敗」",
   "chapter": "refresh",
   "title": "データを取得できないときにエラーを表示する",
   "slides": [
     [
       "届いたHTTP応答の成否を読む",
-      "この実習では、サーバーが本のデータを一時的に返せないとき、HTTP ステータスコード 503 を返します。fetch が応答を受け取っても response.ok は false になります。まず応答の成功を確かめます。",
+      "教材の Scenario が fetch で受け取った応答を describe に渡します。結果を示す番号が HTTP ステータスコードです。正常なら 200、一時的な失敗なら 503。503 も応答として届くので、response.ok を調べてから題名を読みます。",
       "if (!response.ok) return \"一時的な失敗\";\nreturn (await response.json()).title;",
       "成功したら題名が表示されます。設定を「一時失敗」にすると「一時的な失敗」と表示されます。"
     ]
@@ -257,6 +285,8 @@ nextLessons.push({
   "hint": "応答に title がある前提で読み進めず、まず ok を確かめます。"
 }, {
   "id": "paper-missing",
+  "pcPath": "/data-lab",
+  "labLink": "「対象なし」",
   "chapter": "refresh",
   "title": "データが見つからないときに専用の案内を出す",
   "slides": [
@@ -304,13 +334,15 @@ nextLessons.push({
   "hint": "対象なしを先に分けてから、その他の失敗に進みます。"
 }, {
   "id": "paper-retry",
+  "pcPath": "/data-lab",
+  "labLink": "「再試行」",
   "chapter": "refresh",
   "title": "書きかけのメモを残して本の取得をやり直す",
   "slides": [
     [
       "設定を戻したあと、もう一度本を読む",
-      "「再試行」を押したら最初と同じ read を呼び、サーバーから届いた応答を表示します。読書メモの入力欄を残しておけば、失敗する前に書いていたメモも読み返せます。",
-      "<button onClick={read}>再試行</button>",
+      "取得に失敗すると phase が failed になります。このときだけ「再試行」を表示し、クリックされたら最初と同じ read を呼びます。元のタブで原稿を「正常」に戻し、メモが残ったまま読み直せるか確かめましょう。",
+      "{phase === \"failed\" && <button onClick={read}>再試行</button>}",
       "一時失敗から正常へ設定を戻して再試行すると、書きかけのメモを保ったまま新版の題名が届きます。"
     ]
   ],

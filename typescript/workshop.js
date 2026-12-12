@@ -185,7 +185,7 @@ function renderTSChapter(chapter, i) {
   };
 }
 function tsSlide(lesson) {
-  main.insertAdjacentHTML("beforeend", `<p>${lesson.why}</p><pre id="example-ts"></pre>
+  main.insertAdjacentHTML("beforeend", `<p>${escTS(lesson.why)}</p><pre id="example-ts"></pre>
     <div class="ts-tools"><button type="button" id="before-ts">元の見本を試す</button><button type="button" id="after-ts">${lesson.change}</button></div>
     ${panelTS()}<a class="next" href="#${lesson.id}/quiz">表示を予測する</a>`);
   const show = source => {

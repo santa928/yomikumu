@@ -27,7 +27,8 @@ const eventsUnit = {
     {
       title: "クリックを受け取って数を増やす",
       html: '<button id="vote">投票</button><p id="count">0</p>',
-      explain: "イベントとはクリックや入力などの出来事です。addEventListenerで、どの出来事を待ち、その時どんな処理をするかを登録します。見本は押すたびに2票入ります。",
+      explain: "「投票」を押すまで票は増えません。addEventListener の最初の引数は待つ出来事で、\"click\" はボタンの操作です。次の () => { … } は、そのたびに呼ぶ関数です。見本で二度押すと votes は 0 → 2 → 4 と変わります。",
+      introHtml: true,
       example: `let votes = 0;
 document.querySelector("#vote").addEventListener("click", () => {
   votes += 2;
@@ -44,7 +45,8 @@ document.querySelector("#vote").addEventListener("click", () => {
     {
       title: "入力のたびに現在の文字を読む",
       html: answerForm,
-      explain: "inputは欄の内容を編集するたびに起きます。文字を読む場所はinput要素のvalueです。見本に作品名を入れると、現在の長さが表示されます。",
+      explain: "HTMLの input は文字を入れる欄、JavaScriptの \"input\" は欄の内容が変わったときのイベント名です。「雨音」と入力すると、answer.value は「雨音」、answer.value.length は 2 です。下の見本はどちらを表示するか試しましょう。",
+      introHtml: true,
       example: formReader + `
 answer.addEventListener("input", () => {
   notice.textContent = answer.value.length;
@@ -93,7 +95,7 @@ form.addEventListener("submit", event => {
     {
       title: "空白だけの回答を見分ける",
       html: answerForm,
-      explain: "trim()は文字列の両端から空白を取り除いた新しい文字列を返します。空文字なら理由を伝えてreturnすると、登録処理に進みません。",
+      explain: "ここでは form.onsubmit に送信時の関数を代入します。前の課題の addEventListener(\"submit\", …) と同じくフォームの送信に反応します。見本では空白だけでも value === \"\" になりません。文字列の trim() を使うと「　月夜　」は「月夜」に、空白だけなら空文字になります。",
       example: formReader + `
 form.onsubmit = event => {
   event.preventDefault();
@@ -115,7 +117,13 @@ form.onsubmit = event => {
     {
       title: "練習：入力を確認して、一回の送信で一行追加する",
       html: answerForm,
-      explain: "送信を一か所で受けたら、値を検査してから新しい行を追加します。見本は「受付済」を加えます。送信後にvalueへ空文字を代入すると次の回答を書けます。",
+      explain: "見本では、ページを開いた時点で「受付済」が一行加わります。課題ではこの行を作る処理を送信時の関数の中へ移し、入力した作品名で登録します。",
+      checkpoints: [
+        "form の送信を受けてページ移動を止める。",
+        "入力の両端の空白を除く。空なら notice に案内を出して return で終える。",
+        "作品名を #answers に一行追加し、answer.value に空文字を入れる。",
+        "「 灯台 」を Enter で送り、次に「森」をボタンで送る。二行になれば成功。",
+      ],
       example: 'const row = document.createElement("li");\nrow.textContent = "受付済";\ndocument.querySelector("#answers").append(row);',
       question: "作品名を一度だけ登録するには、どこで一覧に追加しますか。",
       options: ["ボタンとフォームの両方", "入力のたび", "フォーム送信の一か所", "ページを開いた直後"], correct: 2, feedback: "クリックやEnterが共通して通るsubmitで一度だけ追加します。",

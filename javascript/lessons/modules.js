@@ -12,7 +12,7 @@ const javascriptModuleLessons = [
     id: "js-file-value", title: "別ファイルから値を読み込む", topic: "ファイルを分ける",
     goal: "questions.js にある題名を main.js で読み込み、コンソールに表示する。",
     slides: [
-      { title: "questions.js の title をほかのファイルでも使う", body: "展示の題名を questions.js に置きました。export は「この名前をほかのファイルでも使えます」という印です。main.js を開くと、ここで用意した title を読んで表示する行があります。", filename: "questions.js", files: { "main.js": printTitle }, code: 'export const title = "月の切手";' },
+      { title: "questions.js の title をほかのファイルでも使う", body: "問題の題名と、表示する処理を二つのファイルに分けます。こうして部品として使うファイルをモジュールと呼びます。questions.js の export は、ほかのファイルから title を使えるようにする印です。「main.js を読む」を開いて、表示する行を探しましょう。", filename: "questions.js", files: { "main.js": printTitle }, code: 'export const title = "月の切手";' },
       { title: "どのファイルの、どの名前？", body: "import の波かっこに、読みたい名前を書きます。from の後の ./ は同じ場所のファイルを指します。questions.js と title の両方が合っているので、実行すると「森の本」と表示されます。", filename: "main.js", files: { "questions.js": 'export const title = "森の本";' }, code: printTitle },
     ],
     quiz: { prompt: '「./question.js が見つかりません」と出ました。題名を書いたファイルが questions.js なら、最初に見直すのは？', options: ["点数", "from の後のファイル名", "文字の色", "console.log の個数"], correct: 1,
@@ -30,7 +30,7 @@ const javascriptModuleLessons = [
     goal: "score.js の関数を読み込み、二組の点数をそれぞれ合計する。",
     slides: [
       { title: "export で関数をほかのファイルでも使う", body: "score.js には、今の点とボーナスを足す関数を書きます。function の前に export を付けると、別のファイルから score という名前で呼べます。", filename: "score.js", files: { "main.js": addScores }, code: "export function score(now, bonus) {\n  return now + bonus;\n}" },
-      { title: "受け取った関数は、丸かっこを付けて呼ぶ", body: "main.js は計算の中身を持たなくても、読み込んだ score に二つの値を渡せます。3点と1点の別々のボーナスをどちらも試しましょう。", filename: "main.js", files: { "score.js": "export const score = (now, bonus) => now + bonus;" }, code: addScores },
+      { title: "受け取った関数は、丸かっこを付けて呼ぶ", body: "「score.js を読む」を開くと、今度は矢印関数で計算を書いています。名前は同じ score なので main.js はそのまま使えます。読み込む行には score、呼び出す行には score(2, 3) と書き、5を受け取ります。", filename: "main.js", files: { "score.js": "export const score = (now, bonus) => now + bonus;" }, code: addScores },
     ],
     quiz: { prompt: "ファイルは見つかりましたが「その名前の export がありません」と出ました。次に見るのは？", options: ["開始点の値", "行の色", "import の名前と export の名前", "空行の数"], correct: 2,
       reasons: ["名前が見つかった後に値を調べます。","読み込む名前には影響しません。","score と scores のような違いを調べます。","名前は空行の数で変わりません。"] },
@@ -45,7 +45,8 @@ const javascriptModuleLessons = [
     goal: "正常な値は返し、負の配点だけは理由を付けて呼び出し元に知らせる。",
     slides: [
       { title: "問題にマイナスの点が設定されていたら？", body: "配点は、問題に正解したときに加える点数です。この例では0点以上だけを認めます。check は0以上ならその数を返し、マイナスの数なら throw で処理を中断します。new Error の丸かっこの中に、エラーの理由を書きます。", filename: "score.js", files: { "main.js": 'import { check } from "./score.js";\nconsole.log(check(3));' }, code: validatePoints },
-      { title: "エラーのファイル名・行番号・理由を読む", body: "今度は -1 を渡します。score.js で理由を送る行に来たため、普通の戻り値は表示されません。ファイル名、行、理由を読んでください。", filename: "main.js", files: { "score.js": validatePoints }, code: 'import { check } from "./score.js";\nconsole.log(check(-1));' },
+      { title: "エラーのファイル名・行番号・理由を読む", body: "今度は -1 を渡します。「配点は0以上です」で止まれば見本どおりです。「score.js を読む」を開き、3行目の throw を探しましょう。こうして通常の処理を中断して呼び出し元に知らせるエラーを例外と呼びます。", filename: "main.js", files: { "score.js": validatePoints }, code: 'import { check } from "./score.js";\nconsole.log(check(-1));' },
+      { title: "0点はエラーになる？", body: "0 < 0 は false なので、throw の行を通らず return points; まで進みます。0点を使えることをコンソールで確認しましょう。次の練習では、教材がマイナスの点のエラーを受け取り、その次の0点も試します。", filename: "main.js", files: { "score.js": validatePoints }, code: 'import { check } from "./score.js";\nconsole.log(check(0));' },
     ],
     quiz: { prompt: "負の点を見つけた時点で通常の採点を終え、理由を送る行は？", options: ['console.log("負の点");', "return 0;", "const points = 0;", 'throw new Error("負の点");'], correct: 3,
       reasons: ["文字は出ますが処理はそのまま続きます。","正常な0点に見えてしまいます。","元の問題の異常を知らせられません。","通常の計算を中断し、その理由を呼んだ側へ送ります。"] },
@@ -59,7 +60,7 @@ const javascriptModuleLessons = [
     goal: "使えない一問の理由を表示し、その次の正常な問題へ進む。",
     slides: [
       { title: "try で関数を呼び、catch でエラーを受け取る", body: "try の中で関数を呼び、問題が起きたときだけ catch に進みます。catch (error) で受け取ったエラーの理由は、error.message で読めます。", filename: "main.js", files: { "score.js": validatePoints }, code: 'import { check } from "./score.js";\ntry {\n  console.log(check(-2));\n} catch (error) {\n  console.log(error.message);\n}' },
-      { title: "異常な一問の次も確認する", body: "一問ごとに try と catch を使うと、真ん中の配点で理由を受け取ったあとに、最後の0点も読めます。三行のどれが理由で、どれが数かを見比べてください。", filename: "main.js", files: { "score.js": validatePoints }, code: tryPoints },
+      { title: "異常な一問の次も確認する", body: "前の練習で教材が使った main.js です。for の中で一問ずつ try を始めます。3点はそのまま表示し、-1点でだけ catch に進んで理由を表示します。次の一問ではまた try から始まるので、最後に0点が出ます。", filename: "main.js", files: { "score.js": validatePoints }, code: tryPoints },
     ],
     quiz: { prompt: "チェック中に例外が起きたとき、その理由を受け取る場所は？", options: ["catch の中", "import の中", "配列の先頭", "return の後"], correct: 0, reasons: ["catch が理由を受け取って、案内の行を実行できます。","import はファイルから名前を読みます。","配列の位置とは別です。","return を実行すると関数は終わります。"] },
     exercise: { field: "javascript", filename: "main.js", files: { "score.js": validatePoints }, task: "3点、-1点、0点を読みます。エラーの回だけ「未確認」を実際に届いた理由へ変え、次の0点まで表示してください。",
@@ -72,7 +73,7 @@ const javascriptModuleLessons = [
     id: "js-file-audit", title: "別ファイルのデータを調べ、間違った値を直す", topic: "ファイルの中の値を調べる",
     goal: "読んだ値と予想した値を比べ、別ファイルの誤った配点だけを修正する。",
     slides: [
-      { title: "読み込めたのに、合計が違う", body: "ファイル名と公開名が合っているのでプログラムは動いています。舟は2点、窓は5点で、正しい合計は7点です。予想、各問の点、実際の合計の順に出すと、違いが窓の配点にあると分かります。", filename: "main.js", files: { "questions.js": deskFile.replace("points: 5","points: 3") }, code: 'import { cards } from "./questions.js";\nconsole.log("予想", 7);\nfor (const card of cards) console.log(card.title, card.points);\nconsole.log("実際", cards[0].points + cards[1].points);' },
+      { title: "読み込めたのに、合計が違う", body: "舟は2点、窓は5点のはずです。console.log にカンマで二つの値を渡すと、題名と配点を同じ行に出せます。予想の7点と実際の合計が違ったら、間の二行を読み、どちらの配点が違うか調べましょう。", filename: "main.js", files: { "questions.js": deskFile.replace("points: 5","points: 3") }, code: 'import { cards } from "./questions.js";\nconsole.log("予想", 7);\nfor (const card of cards) {\n  console.log(card.title, card.points);\n}\nconsole.log("実際", cards[0].points + cards[1].points);' },
       { title: "questions.js の配点を直して再実行", body: "questions.js の窓の点を5にして実行すると、最後の行に合計の7が出ます。次の練習では問題集の見本を手元に保存し、そのファイルを読み込んで修正できます。", filename: "questions.js", files: { "main.js": auditFile + "\nconsole.log(cards[0].points + cards[1].points);", "score.js": validatePoints }, code: deskFile },
     ],
     quiz: { prompt: "予想7、実際5と出て、舟が2点、窓が3点でした。窓を5点に直すには、最初にどこを調べる？", options: ["catch の名前", "ファイルの拡張子", "questions.js の窓の points", "全部の行を消す"], correct: 2, reasons: ["例外の発生は報告されていません。","読み込み済みの二件が表示されています。","どのカードの実際の値が違うか分かっています。","正しい舟はそのまま残せます。"] },

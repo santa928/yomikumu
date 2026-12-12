@@ -8,6 +8,8 @@ const rightSign = '<img src="arrow.png" alt="受付は右です">';
 const visitorField = '<label for="note">見学メモ</label>\n<input id="note">';
 const resetNote = '<button type="reset">メモを消す</button>';
 
+const exhibitionInfo = '<article>\n  <h2>紙の展示室</h2>\n  ' + rightSign + '\n  <p><a href="https://www.tnm.jp/">東京国立博物館</a></p>\n';
+
 const contactLessons = [
   {
     id: "museum-link", title: "同じページへのリンクと外部リンクを使い分ける", topic: "HTML",
@@ -79,7 +81,7 @@ const contactLessons = [
       },
       {
         title: "入力欄に名前を付けて結ぶ",
-        body: "input は一行の入力欄、label は画面に見える「何を書く欄か」の案内です。input の id でその欄を名付けます。label の for に同じ名前を書くと、二つが結び付きます。for には # を付けません。",
+        body: "input は一行の入力欄です。img と同じく終了タグはありません。label は欄の名前です。input の id と label の for に同じ値を書くと、名前を押して入力できます。for には # を付けません。",
         html: '<label for="visit">訪れたい日</label>\n<input id="visit">',
       },
     ],
@@ -131,9 +133,14 @@ const contactLessons = [
     goal: "一枚の案内で受付の方向を伝え、公式サイトを開いたり自分用のメモを試したりできるようにする。",
     slides: [
       {
-        title: "見学前に使うカードを試す",
-        body: "見本の矢印は受付の方向を示しています。「東京国立博物館」を押すと公式サイトが別のタブで開きます。教材に戻ったら「感想」を押して文字を入力し、「書き直す」で消してみましょう。",
-        html: '<article>\n  <h2>紙の展示室</h2>\n  ' + rightSign + '\n  <p><a href="https://www.tnm.jp/">東京国立博物館</a></p>\n  <form><label for="idea">感想</label><input id="idea">\n    <button type="reset">書き直す</button></form>\n</article>',
+        title: "まず受付の案内とリンクを置く",
+        body: "一枚の案内を三つに分けて作ります。最初に、見出しの下に受付の画像を置きます。次は公式サイトへのリンクです。画像の場所は src、リンクの行き先は href に書きます。どちらも article の中に収めましょう。",
+        html: exhibitionInfo + '</article>',
+      },
+      {
+        title: "見学メモを足してカードを試す",
+        body: "最後に、リンクの下に form を足しました。中にはラベル、入力欄、元に戻すボタンがあります。「感想」を押すと入力できるか、書いた文字を「書き直す」で消せるか、順に試しましょう。",
+        html: exhibitionInfo + '  <form>\n    <label for="idea">感想</label>\n    <input id="idea">\n    <button type="reset">書き直す</button>\n  </form>\n</article>',
       },
     ],
     quiz: {
@@ -146,8 +153,8 @@ const contactLessons = [
       task: "「森の展示窓口」の article に案内を作ります。arrow.png に「受付は右です」と添え、参考先「国立科学博物館」を https://www.kahaku.go.jp/ に結びます。「見学メモ」と入力欄、「メモを消す」ボタンも加えましょう。一つ作るたびに確かめられます。",
       hint: "最初に img を置きます。次はリンク、その次に form の中でラベルと欄を結び、同じ form にリセットボタンを入れます。",
       answer: '<article>\n  <h2>森の展示窓口</h2>\n  ' + rightSign + '\n  <p>' + museumAnchor + '</p>\n  <form>\n    ' + visitorField + '\n    ' + resetNote + '\n  </form>\n</article>',
-      build: { code: '<article>\n  <h2>森の展示窓口</h2>\n  <img src="arrow.png" alt="①">\n  <p>' + museumAnchor + '</p>\n  <form>\n    <label for="memo">見学メモ</label>\n    <input id="②">\n    ' + resetNote + '\n  </form>\n</article>', slots: [["画像の代わりに伝えること", "受付は右です", "arrow.png"], ["ラベルの行き先", "note", "memo"]] },
-      review: 0,
+      build: { task: "公式サイトへのリンクとボタンは用意しました。矢印の代わりに読める案内と、「見学メモ」を押すと入力欄に移るための id を選びましょう。", code: '<article>\n  <h2>森の展示窓口</h2>\n  <img src="arrow.png" alt="①">\n  <p>' + museumAnchor + '</p>\n  <form>\n    <label for="memo">見学メモ</label>\n    <input id="②">\n    ' + resetNote + '\n  </form>\n</article>', slots: [["画像の代わりに伝えること", "受付は右です", "arrow.png"], ["ラベルの行き先", "note", "memo"]] },
+      review: 1,
     },
   },
 ];

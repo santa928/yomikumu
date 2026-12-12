@@ -154,9 +154,9 @@ const responsiveLessons = [
     exercise: {
       field: "css", html: illustratedShelf, css: fluidShelf + "\n.prints img { width: 100%; height: 100px; background: beige; }", widths: fourWidths,
       task: "紙の風景展を仕上げます。479pxまで一列、480pxから等幅の二列。本文は最大560pxで中央に置き、二つの絵は幅いっぱい・高さ100pxの額で四辺を見せます。四つの表示で横にはみ出す箇所がないか確かめましょう。",
-      hint: "まず棚を切り替え、次に本文の上限と左右の余白を設定します。最後に画像の object-fit を指定します。",
+      hint: "まず .prints が479pxで一列、480pxで二列になるか確かめます。次に .page の幅を max-width で制限し、左右の余白を均等にします。最後に .prints img の object-fit で縦長の月が丸く見え、四辺が収まるかを見ます。",
       answer: exhibitLayout,
-      build: { code: centeredPage + "\n" + fluidShelf + "\n@media (min-width: ①) { .prints { grid-template-columns: 1fr 1fr; } }\n.prints img { width: 100%; height: 100px; object-fit: ②; }", slots: [["二列にする境目", "480px", "479px"], ["縦長と横長の全体を見せる", "cover", "contain"]] }, review: 0,
+      build: { task: "本文の幅と画像の額は用意しました。479pxまで一列、480pxから二列になる境目と、縦長と横長の絵を切らずに見せる指定を選びます。", code: centeredPage + "\n" + fluidShelf + "\n@media (min-width: ①) { .prints { grid-template-columns: 1fr 1fr; } }\n.prints img { width: 100%; height: 100px; object-fit: ②; }", slots: [["二列にする境目", "480px", "479px"], ["縦長と横長の全体を見せる", "cover", "contain"]] }, review: 0,
     },
   },
 ];

@@ -49,7 +49,11 @@ const flexExerciseGraders = {
     const bar = doc.querySelector(".bar");
     const bounds = bar.getBoundingClientRect();
     const items = [...bar.children].map(el => el.getBoundingClientRect());
-    if (!["flex", "inline-flex"].includes(style(bar).display) || bar.clientHeight !== 80 || !horizontal(items))
+    // 高さの違う札は、中央にそろえると上端がずれる。ここでは左右の重なりだけを見る。
+    const [first, last] = items;
+    if (!["flex", "inline-flex"].includes(style(bar).display) || bar.clientHeight !== 80 ||
+        items.some(item => item.width <= 0 || item.height <= 0) ||
+        (first.right > last.left + 1 && last.right > first.left + 1))
       return "高さ80pxの親をFlexboxにし、二枚を横に並べましょう。";
     if (items.some(item => item.height >= bar.clientHeight ||
         Math.abs(item.top + item.height / 2 - bounds.top - bounds.height / 2) > 1))

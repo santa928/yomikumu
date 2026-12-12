@@ -96,7 +96,7 @@ except ValueError as error:
     lessons: [
       {
         title: "CSVファイルを開いて先頭の行を読む",
-        text: "CSVは、カンマで項目を区切って表を保存できる文字のファイルです。この例では、1行目が列の名前で、その次の行から読書記録が入っています。with open で読み、encoding に「utf-8」を指定すると、日本語の題名を読めます。file.readline() は改行までの1行を取り出します。print に end=\"\" を指定すると、読んだ行をそのまま表示できます。",
+        text: "CSVは、カンマで項目を区切って表を保存できる文字のファイルです。この例では、1行目が列の名前で、その次の行から読書記録が入っています。with open で読み、encoding に「utf-8」を指定すると、日本語の題名を読めます。file.readline() は改行も含めて1行読み、次の行に進みます。print に end=\"\" を指定すると、改行をもう一つ足さずに表示できます。",
         files: { "reading.csv": files["reading.csv"] },
         code: readLine('    print(file.readline(), end="")', '"reading.csv"'),
         output: "title,minutes",
@@ -121,7 +121,7 @@ except ValueError as error:
       },
       {
         title: "CSVの1行目を列名として読む",
-        text: "先ほどは「title,minutes」を文字の1行として読みました。csv.DictReader は先頭行を「title」「minutes」のように列名に分け、fieldnames に一覧で入れます。CSVを扱うときは open の newline に空文字を指定し、改行の扱いを csv に任せます。",
+        text: "import csv で、Pythonに付属する csv モジュールを使えるようにします。csv.DictReader は先頭行を「title」「minutes」のように列名に分け、fieldnames に一覧で入れます。CSVを扱うときは open の newline に空文字を指定し、改行の扱いを csv に任せます。",
         files: { "reading.csv": files["reading.csv"] },
         code: read("    print(reader.fieldnames)", '"reading.csv"'),
         output: "['title', 'minutes']",
@@ -154,7 +154,7 @@ except ValueError as error:
       },
       {
         title: "列名で1件の値を取り出す",
-        text: "next(reader) が返す1件は、列名から値を取り出せる辞書です。row[\"title\"] は題名です。CSVで引用符に囲まれた「山,海の図鑑」は、途中にカンマがあってもひとつの題名として読み取れます。",
+        text: "見出しは DictReader が列名に使います。最初の next(reader) で1件目を読み飛ばし、次の next(reader) で2件目を辞書として受け取ります。row[\"title\"] で題名を取り出します。CSVで引用符に囲まれた「山,海の図鑑」は、途中にカンマがあってもひとつの題名として読み取れます。",
         files: { "reading_with_comma.csv": files["reading_with_comma.csv"] },
         code: read(`    next(reader)
     row = next(reader)
@@ -232,14 +232,14 @@ except ValueError as error:
       },
       {
         title: "すべての行の読書時間を合計する",
-        text: "for row in reader: と書くと、1件ずつ読み終わるまで処理できます。合計を0から始め、毎回、整数にした分を足しましょう。見出しだけのファイルでは繰り返しが一度も行われず、合計は0のままです。",
+        text: "ここからはファイル名を関数の引数 path で受け取ります。for row in reader: で1件ずつ読み、合計は 0 → 15 → 35 と変わります。return は for と with を抜けた位置です。途中で返すと最初の15分しか数えられません。見出しだけなら0を返します。",
         files: { "reading.csv": files["reading.csv"] },
         code: summary + '\n\nprint(total_minutes("reading.csv"))',
         output: "35",
         quiz: ["見出しだけのCSVで、この合計が0になる理由は？",
           ["見出しに0がある", "読み始めにエラーが出る", "見出しを1件と数える", "足す記録がなく最初の0が残る"], 3, "見出しは列名に使われ、for に渡される記録がありません。"],
         guide: exercise(
-          "1件につき1を足す関数を直しましょう。total_minutes(path) は全件の分を足し、合計を返します。見出しだけなら0です。",
+          "1件につき1を足す関数を直し、全件の分を足して返しましょう。ここでは関数を定義するまでです。「別の条件でも採点」を押すと、教材がファイル名を変えて呼び出します。",
           summary.replace('total += int(row["minutes"])', "total += 1"),
           summary,
           totalCases,
@@ -265,7 +265,7 @@ except ValueError as error:
       },
       {
         title: "読書時間が不正な行の番号を知らせる",
-        text: "int で分を整数にできないと ValueError が起きます。空欄も変換できないので、空の文字として int に渡します。負の分は、自分で ValueError を起こして同じ案内に進めます。reader.line_num は、ファイルからここまで読んだ行の数です。この例では1件の記録が1行なので、見出しを数に含めて、2件目の誤りを3行目と知らせます。",
+        text: "分が空欄や「未記入」だと int で ValueError が起きます。負の数は整数にできるので、自分で同じ例外を起こします。except では読んだ行の数を案内に入れます。f\"{reader.line_num}行目\" の { } に値が入り、見出しを含めて3行目と分かります。",
         files: { "reading_invalid.csv": files["reading_invalid.csv"] },
         code: checkedSummary + `
 
@@ -289,7 +289,7 @@ except ValueError as error:
           "",
           checkedSummary,
           [...totalCases, zeroCase, ...errorCases],
-          "int と負の分の検査を try に置き、except ValueError で reader.line_num を入れた案内を作ります。",
+          "まず正しいCSVで合計が返るか確かめます。次に変換と負の分の検査を try に入れます。except では行番号入りの ValueError を起こし、呼び出し元に知らせます。関数内で print は使いません。",
           {
             files: numberFiles,
             tapFocus: ['int(row["minutes"]', "if minutes < 0:", 'raise ValueError(f"'],

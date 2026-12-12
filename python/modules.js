@@ -17,10 +17,10 @@
     demo: { prompt: "1行目と2行目に、別の日に返された本の冊数が入っています。2行目を「紙」に変え、その後に数字へ戻すと、表示はどう変わりますか。", code: total, input: "2\n5", files: counts },
     lessons: [
       {
-        title: "関数を別のファイルに書く", text: "counts.py には、数に1を足す関数 add_one が書いてあります。main.py から add_one(3) を呼ぶと、4が返り、画面にも4と表示されます。",
+        title: "関数を別のファイルに書く", text: "ここでは2つのファイルを使います。実行が始まるのは main.py です。1行目の from counts import add_one で、別ファイル counts.py の関数を読み込みます。次に add_one(3) を呼ぶと4が返ります。",
         files: { "counts.py": "def add_one(n):\n    return n + 1" }, code: "from counts import add_one\nprint(add_one(3))", output: "4",
         quiz: ["計算そのものを変更するときに開くファイルは？", ["main.py", "counts.py", "両方の名前を変える", "入力欄"], 1, "関数の中身がある counts.py を直します。"],
-        guide: exercise("counts.py の add_two を直し、受け取った枚数に2を足して返しましょう。", "def add_two(n):\n    return n + 1", "def add_two(n):\n    return n + 2", [check("一枚を受ける", "3\n", { input: "1" }), check("五枚を受ける", "7\n", { input: "5" })], "counts.py の return で足す数を2にします。", { targetFile: "counts.py", main: "from counts import add_two\nprint(add_two(int(input())))" }),
+        guide: exercise("今回は counts.py の add_two を直し、受け取った枚数に2を足して返します。表示する行は main.py に用意されています。", "def add_two(n):\n    return n + 1", "def add_two(n):\n    return n + 2", [check("一枚を受ける", "3\n", { input: "1" }), check("五枚を受ける", "7\n", { input: "5" })], "counts.py の return で足す数を2にします。", { targetFile: "counts.py", main: "from counts import add_two\nprint(add_two(int(input())))" }),
         write: exercise("別ファイル counts.py に、入力の文字を数に直して返す as_count(text) を書きましょう。", "", counts["counts.py"], [check("2を数として加算", "3\n", { input: "2" }), check("10を数として加算", "11\n", { input: "10" })], "as_count は int(text) を呼び、結果を return で返します。", { targetFile: "counts.py", main: "from counts import as_count\nprint(as_count(input()) + 1)" }),
       },
       {
@@ -38,7 +38,7 @@
         write: exercise("最初に「開始」を表示してから入力を数に直して表示しましょう。数字以外のときは「開始」まで残れば成功です。", "", 'from counts import as_count\nprint("開始")\nprint(as_count(input()))', [check("数字を読む", "開始\n4\n", { input: "4" }), check("途中で止まる", "開始\n", { input: "羽", error: "ValueError" })], "開始を先に表示し、次の行で変換を試します。", { files: counts }),
       },
       {
-        title: "try と except でエラー時の表示を決める", text: "「2」を入力すると try の中で整数に変換でき、2が表示されます。「紙」の場合は as_count が ValueError を起こし、main.py の except ValueError: の下にある「数字を入力」が表示されます。",
+        title: "try と except でエラー時の表示を決める", text: "エラーが起きそうな行を try の中に置きます。「2」を入力すると2が表示され、except の部分は通りません。「紙」なら as_count が ValueError を起こし、except ValueError: の下にある「数字を入力」が表示されます。",
         files: counts, code: recover, input: "紙", output: "数字を入力",
         quiz: ["入力が「2」、次の実行で「紙」。通る順番は？", ["両方とも except", "成功して表示、次は except の案内", "最初だけ except", "両方ともエラーのまま"], 1, "「2」は try の表示へ進み、「紙」は呼出元の except に届きます。"],
         guide: exercise("エラーを受けた時の案内だけを「もう一度」に変えましょう。", recover, recover.replace("数字を入力", "もう一度"), [check("数字ならそのまま", "4\n", { input: "4" }), check("誤入力なら案内", "もう一度\n", { input: "紙" })], "except の中に置いた print の文字だけを変えます。", { files: counts }),

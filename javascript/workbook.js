@@ -205,7 +205,9 @@ function counterSlide(slide) {
     history.length = 0;
     show();
   }));
-  content.append(details("最初に実行するJavaScript", node("pre", slide.code)), controls,
+  const source = details("最初に実行するJavaScript", node("pre", slide.code));
+  source.open = true;
+  content.append(source, controls,
     node("strong", "追加した呼び出し"), calls, output, feedback);
   show();
 }

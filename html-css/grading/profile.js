@@ -5,7 +5,7 @@ function profileEntryProblem(doc) {
   if (!namedElement(header, "h1", "栞を刷る小野") || !namedElement(header, "p", "古い紙に版画を刷っています。"))
     return "ページ先頭の header に、原稿の作者名を h1 で、一行紹介を p で置きましょう。";
   const link = namedElement(header, "a", "作品を見る");
-  const target = link?.hash && doc.getElementById(link.hash.slice(1));
+  const target = fragmentTarget(link);
   if (!target || target.localName !== "h2" || target.textContent.trim() !== "作品")
     return "作者は分かりました。「作品を見る」から、作品の見出しへ進めるようにしましょう。";
   return "";

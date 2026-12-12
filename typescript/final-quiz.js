@@ -114,7 +114,7 @@ tsLessons.push({
   probes:[trial('judgeAnswer({title:"森",answer:"苔",points:4},"苔")',{kind:"answered",correct:true,points:4},"正解なら correct を true にし、points に今回の問題の配点を入れます。"),trial('judgeAnswer({title:"森",answer:"苔",points:4},"花")',{kind:"answered",correct:false,points:0},"不正解には0点を付けます。")]
 },{
   id:"typed-boundary",chapter:4,title:"全件のデータを検査してからクイズを始める",
-  why:"一問だけ正しくても、次の一問が壊れていると途中で止まります。Array.isArray で配列を確かめ、every(isPuzzle) で全件を調べます。長さが0なら開始する問題がありません。",
+  why:'まず Array.isArray で一覧かを確かめます。次に every(isPuzzle) で、1問ずつ isPuzzle に渡して全件が条件を満たすか調べます。空の配列でも every は true を返すので、出題を始めるには長さが 0 より大きいことも必要です。',
   before:puzzleType+'\n'+isBook+'\nconst data:unknown=[{title:"星",answer:"北",points:2}];\nconsole.log(Array.isArray(data) && data.every(isPuzzle));',
   after:puzzleType+'\n'+isBook+'\nconst data:unknown=[{title:"星",answer:"北",points:"二"}];\nconsole.log(Array.isArray(data) && data.every(isPuzzle));',change:"届いた一問の配点を文字に変える",
   question:["先頭だけ正常で二件目の答えが欠けた一覧は？",["二件とも正解にする","欠けた項目を文字に強制","いつも開始する","全件の確認で見つけて開始を止める"],3,"every はすべての問題が同じ条件を満たすかを調べます。"],
@@ -126,10 +126,10 @@ tsLessons.push({
   probes:[trial('canStart([{title:"森",answer:"苔",points:4}])',true,"正常な一件で開始できます。"),trial('canStart([])',false,"空の問題集を開始しないようにします。"),trial('canStart(null)',false,"配列以外は false です。"),trial('canStart([{title:"森",answer:"苔",points:4},{title:"庭",points:2}])',false,"二問目も含めて全件の形を確認します。")]
 },{
   id:"quiz-edition",chapter:4,title:"総合練習：問題の取得・回答・結果表示をつなぐ",
-  why:"夜空の問題集は星や太陽、天気の問題集は雨や虹について出題します。どちらを選んでも使える採点を作ります。正解ならその問題で決まった点数（配点）を加え、回答の前後に空白があれば取り除いてから正解と比べます。trim() は文字の両端の空白を除いた新しい文字を返します。画面に表示する drawQuiz と読込の requestEdition は教材が用意しています。",
+  why:'「夜空の号」を開き、星の前後に空白を入れて回答します。最初は不正解です。見本を切り替えて同じ操作をすると、trim() が両端の空白を取り除くので正解の3点になります。問題を読む requestEdition と表示を更新する drawQuiz は教材が用意しています。',
   before:finishQuiz.replace("judgeAnswer(books[at],text.trim())","judgeAnswer(books[at],text)"),after:finishQuiz,change:"照合前に回答両端の空白を除く",
   question:["kind が end のとき、合計点はどこから読みますか。",["次の問題の配点","未回答欄の値","end の total","必ず0点"],2,"終了では全問の合計を持つ total が使えます。"],
-  prompt:"夜空と天気のどちらの問題集でも遊べるようにします。回答の前後の空白を除き、空なら再入力を促します。各問を一度だけ採点し、正解ならその問題の配点を加えます。最後に合計点を表示し、再挑戦すると 0 点から始めます。問題データに不備がある場合と、読み込みに失敗した場合の案内も分けてください。",
+  prompt:'次の順で確かめましょう。① judgeAnswer で正解にだけ配点を付けます。② answerGame で空白を除き、空欄は再入力にします。「天気の号」で雨と虹に正解すれば合計10点です。③ startGame で2問目まで検査し、「形が違う号」は「原稿を確認」、「取得失敗」は「もう一度」にします。再挑戦で0点に戻ることも確かめます。',
   template:finishQuiz.replace("correct ? q.points : 0","§").replace("!raw.every(isPuzzle)","§").replace("judgeAnswer(books[at],text.trim())","§"),
   slots:[["正誤と配点","correct ? q.points : 0","q.points"],["全問の型を確認する","!raw.every(isPuzzle)","raw.every(isPuzzle)"],["前後の空白を除いて採点","judgeAnswer(books[at],text.trim())","judgeAnswer(books[at],text)"]],
   starter:finishQuiz.replace("correct ? q.points : 0","0").replace("!raw.every(isPuzzle)","!isPuzzle(raw[0])").replace("judgeAnswer(books[at],text.trim())","judgeAnswer(books[at],text)"),

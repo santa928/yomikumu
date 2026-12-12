@@ -19,7 +19,7 @@ const gridLessons = [
     slides: [
       {
         title: "作品の一覧を二列から三列に変える",
-        body: "「三列で並べる」を押すと四枚目の作品が次の段に移ります。CSS Gridを使うと、要素を行と列に並べられます。ここでは四つの作品を囲む .gallery の列数を変えました。",
+        body: "最初は二列で、二行目に「丸い窓」と「星の紙」が並んでいます。「三列で並べる」を押すと、三枚目の「丸い窓」が一行目に移り、四枚目の「星の紙」だけが二行目の左端に残ります。作品を囲む .gallery の列の指定を見比べてください。",
         html: gridWorks, css: gridBase + "\n.gallery { grid-template-columns: 1fr 1fr; }",
         tryCss: { label: "三列で並べる", css: gridBase + "\n.gallery { grid-template-columns: 1fr 1fr 1fr; }" },
       },

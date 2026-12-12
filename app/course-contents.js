@@ -48,6 +48,10 @@ window.CourseContents = (() => {
     if (!resume || resume.href !== start) actions.append(link(startLabel, start, resume ? "review" : "next"));
     const extra = element("details", undefined, "course-toc-extra");
     extra.append(element("summary", "学ぶ内容と始める目安"), facts);
+    if (guide.review) {
+      const root = id === "javascript" ? "" : "../";
+      extra.append(link("復習する　" + guide.review.label, root + guide.review.href));
+    }
     block.append(actions);
     if (id === "tailwind") block.append(CourseGuide.tailwindComparisonDetails());
     block.append(extra);

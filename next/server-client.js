@@ -22,17 +22,18 @@ nextChapters.push({
 
 nextLessons.push({
   "id": "server-book",
+  "pcPath": "/client-lab/read?book=fern",
   "title": "サーバーでファイルを読み、その内容をページに表示する",
   "slides": [
     [
       "inventory.json から一冊を読み込む",
-      "教材の inventory.json はサーバー側にあります。readBook がサーバーで本のデータを読み、await で完了を待ってから題名を表示します。ブラウザに必要なのは表示する題名で、ファイルを開くコードをブラウザに渡す必要はありません。",
+      "このページの関数はサーバーで動きます。教材で用意した readBook に本の id を渡すと、サーバー上の inventory.json から本を探します。await で読み込みを待ち、selected.title でその本の題名を取り出します。",
       "const selected = await readBook(\"bridge\");\nreturn <h1>{selected.title}</h1>;",
       "/client-lab/read には「石橋のスケッチ」が届きます。"
     ],
     [
       "URL の book で一冊を選ぶ",
-      "URL の ?book= に続く値が本の id です。book の指定がなければ、|| の右側に書いた bridge を使います。",
+      "/archive/lamp のようにパスに埋めた値は params で読みました。ページの関数では、?book=fern のように ? の後に付けた条件を searchParams で受け取れます。book が未指定か空なら、|| の右側の bridge を使います。",
       "const { book } = await searchParams;\nconst selected = await readBook(book || \"bridge\");",
       "?book=fern を付けて開くと、id が fern の本を読み込み、見出しが「羊歯の標本帳」に変わります。"
     ]
@@ -75,6 +76,7 @@ nextLessons.push({
   "answer": "import { readBook } from \"../book-store\";\n\nexport default async function Reading({ searchParams }) {\n  const { book } = await searchParams;\n  const selected = await readBook(book || \"bridge\");\n  return <h1>{selected.title}</h1>;\n}"
 }, {
   "id": "book-props",
+  "pcPath": "/client-lab/props?book=fern",
   "title": "サーバーから表示用のデータを子の部品に渡す",
   "slides": [
     [
@@ -128,6 +130,7 @@ nextLessons.push({
   "answer": "import { readBook } from \"../book-store\";\nimport BookLabel from \"./BookLabel\";\n\nexport default async function Shelf({ searchParams }) {\n  const { book } = await searchParams;\n  const selected = await readBook(book || \"bridge\");\n  return <BookLabel title={selected.title} copies={selected.copies} />;\n}"
 }, {
   "id": "client-switch",
+  "pcPath": "/client-lab/switch",
   "title": "クリックで変わる表示をブラウザ側の部品にする",
   "slides": [
     [
@@ -181,6 +184,7 @@ nextLessons.push({
   "answer": "\"use client\";\nimport { useState } from \"react\";\n\nexport default function Switch() {\n  const [saved, setSaved] = useState(false);\n  return <button type=\"button\" aria-pressed={saved} onClick={() => setSaved(value => !value)}>\n    {saved ? \"栞あり\" : \"栞なし\"}\n  </button>;\n}"
 }, {
   "id": "client-count",
+  "pcPath": "/client-lab/press?book=fern",
   "title": "ブラウザ側の部品でクリック回数を記録する",
   "slides": [
     [

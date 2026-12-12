@@ -42,6 +42,7 @@ main .course-toc-footer h2 {
   gap: .25rem 1rem;
 }
 .course-toc-actions a,
+.course-toc-extra a,
 .course-toc-footer a {
   display: inline-flex;
   align-items: center;
